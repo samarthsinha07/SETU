@@ -253,7 +253,7 @@ npm run dev
 
 ### Render and Vercel Deployment
 
-- Connect the repository to Render using the root `render.yaml`; it builds the Java 17 backend image and provisions PostgreSQL. Set `CORS_ALLOWED_ORIGINS`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` in the Render service. Flyway applies `backend/src/main/resources/db/migration` on startup.
+- Create a Render PostgreSQL database first, then connect the repository to Render using the root `render.yaml`; it builds the Java 17 backend image. Use the database's internal host and database name to set `DB_URL` to `jdbc:postgresql://<internal-host>:5432/<database-name>`, and set `DB_USERNAME` and `DB_PASSWORD` from the database's Info page. Keep the API service and database in the same region. Set `CORS_ALLOWED_ORIGINS`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` in the Render service. Flyway applies `backend/src/main/resources/db/migration` on startup.
 - Create a Vercel project with `frontend` as its root directory, build command `npm run build`, and output directory `dist`. Set `VITE_API_BASE_URL` to the Render backend URL ending in `/api`.
 - Keep the Vercel site origin in Render’s comma-separated `CORS_ALLOWED_ORIGINS` value. The Render health check uses `/actuator/health`.
 - Run backend verification with `backend/mvnw test` (Windows: `backend/mvnw.cmd test`) and frontend compilation with `cd frontend && npm run build`.
