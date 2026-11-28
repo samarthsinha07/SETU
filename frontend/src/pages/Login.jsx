@@ -86,13 +86,13 @@ export default function Login() {
         <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--border-subtle)' }}>
           <div className="caption" style={{ marginBottom: 12 }}>Demo One-Click Login</div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-secondary btn-sm" onClick={() => fillDemoAccount('rahul.sharma@example.com', 'Student@123')}>
+            <button className="btn btn-secondary btn-sm" type="button" onClick={() => fillDemoAccount('student@campus.edu', 'password')}>
               Student Demo
             </button>
-            <button className="btn btn-secondary btn-sm" onClick={() => fillDemoAccount('priya.patel@example.com', 'Alumni@123')}>
+            <button className="btn btn-secondary btn-sm" type="button" onClick={() => fillDemoAccount('alumni@company.com', 'password')}>
               Alumni Demo
             </button>
-            <button className="btn btn-secondary btn-sm" onClick={() => fillDemoAccount('admin@campus.hub', 'Admin@123')}>
+            <button className="btn btn-secondary btn-sm" type="button" onClick={() => fillDemoAccount('admin@campus.edu', 'password')}>
               Admin Demo
             </button>
           </div>

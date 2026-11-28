@@ -7,6 +7,7 @@ import com.campus.hub.entity.enums.ReferralStatus;
 import com.campus.hub.exception.BadRequestException;
 import com.campus.hub.exception.ResourceNotFoundException;
 import com.campus.hub.repository.*;
+import com.campus.hub.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,19 +35,25 @@ public class ReferralService {
 
     @Autowired
     private NotificationService notificationService;
+    @Autowired private AuthorizationService authorization;
 
     public List<ReferralRequestDto> getRequestsByStudent(Long studentId) {
+        authorization.requireSelfOrAdmin(studentId);
         return referralRequestRepository.findByStudentId(studentId)
                 .stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
     public List<ReferralRequestDto> getRequestsByAlumni(Long alumniId) {
+        authorization.requireSelfOrAdmin(alumniId);
         return referralRequestRepository.findByAlumniId(alumniId)
                 .stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
     @Transactional
     public ReferralRequestDto createReferralRequest(Long studentId, Long alumniId, Long opportunityId, String message) {
+        if (message == null || message.isBlank() || message.length() > 20000) throw new BadRequestException("Referral message must contain 1 to 20000 characters");
+        authorization.requireSelfOrAdmin(studentId);
+        if (!authorization.currentUser().getRole().name().equals("STUDENT")) throw new org.springframework.security.access.AccessDeniedException("Student role required");
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student user not found"));
         User alumni = userRepository.findById(alumniId)
@@ -61,7 +68,7 @@ public class ReferralService {
 
         Opportunity opp = null;
         if (opportunityId != null) {
-            opp = opportunityRepository.findById(opportunityId).orElse(null);
+            opp = opportunityRepository.findById(opportunityId).orElseThrow(() -> new ResourceNotFoundException("Opportunity not found"));
         }
 
         ReferralRequest req = new ReferralRequest();
@@ -90,15 +97,31 @@ public class ReferralService {
         ReferralRequest req = referralRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Referral request not found: " + requestId));
 
+        User actor = authorization.currentUser();
+        if (!actor.getRole().name().equals("ADMIN") && !req.getAlumni().getId().equals(actor.getId()))
+            throw new org.springframework.security.access.AccessDeniedException("Only the assigned alumnus or an admin can update this request");
+        ReferralStatus oldStatus = req.getStatus();
+        boolean allowed = switch (oldStatus) {
+            case REQUESTED -> newStatus == ReferralStatus.ACCEPTED || newStatus == ReferralStatus.INFO_NEEDED || newStatus == ReferralStatus.DECLINED;
+            case INFO_NEEDED -> newStatus == ReferralStatus.ACCEPTED || newStatus == ReferralStatus.DECLINED;
+            case ACCEPTED -> newStatus == ReferralStatus.REFERRED || newStatus == ReferralStatus.DECLINED;
+            case REFERRED -> newStatus == ReferralStatus.COMPLETED;
+            case COMPLETED, DECLINED -> false;
+        };
+        if (!allowed) throw new BadRequestException("Invalid referral status transition");
+        if (oldStatus == newStatus) throw new BadRequestException("Referral request already has this status");
+
         req.setStatus(newStatus);
         if (feedbackNotes != null) {
             req.setFeedbackNotes(feedbackNotes);
         }
 
         // Adjust slots if accepted/referred
-        if (newStatus == ReferralStatus.ACCEPTED || newStatus == ReferralStatus.REFERRED) {
-            AlumniProfile alumniProfile = alumniProfileRepository.findByUserId(req.getAlumni().getId()).orElse(null);
-            if (alumniProfile != null && alumniProfile.getReferralSlotsAvailable() > 0) {
+        if ((newStatus == ReferralStatus.ACCEPTED || newStatus == ReferralStatus.REFERRED) && oldStatus != ReferralStatus.ACCEPTED && oldStatus != ReferralStatus.REFERRED) {
+            AlumniProfile alumniProfile = alumniProfileRepository.findByUserIdForUpdate(req.getAlumni().getId()).orElse(null);
+            if (alumniProfile == null || alumniProfile.getReferralSlotsAvailable() == null || alumniProfile.getReferralSlotsAvailable() <= 0) {
+                throw new BadRequestException("No referral slots are available");
+            } else {
                 alumniProfile.setReferralSlotsAvailable(alumniProfile.getReferralSlotsAvailable() - 1);
                 alumniProfileRepository.save(alumniProfile);
             }

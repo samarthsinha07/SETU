@@ -8,6 +8,7 @@ import com.campus.hub.exception.ResourceNotFoundException;
 import com.campus.hub.repository.AlumniProfileRepository;
 import com.campus.hub.repository.UserRepository;
 import com.campus.hub.repository.UserSkillRepository;
+import com.campus.hub.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class AlumniService {
 
     @Autowired
     private UserSkillRepository userSkillRepository;
+    @org.springframework.beans.factory.annotation.Autowired private AuthorizationService authorization;
 
     public AlumniProfileDto getProfileByUserId(Long userId) {
         AlumniProfile profile = alumniProfileRepository.findByUserId(userId)
@@ -40,6 +42,7 @@ public class AlumniService {
 
     @Transactional
     public AlumniProfileDto updateProfile(Long userId, AlumniProfileDto updateDto) {
+        authorization.requireSelfOrAdmin(userId);
         AlumniProfile profile = alumniProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Alumni profile not found for user id: " + userId));
 
@@ -54,7 +57,6 @@ public class AlumniService {
         if (updateDto.getTotalExperienceYears() != null) profile.setTotalExperienceYears(updateDto.getTotalExperienceYears());
         if (updateDto.getLinkedinUrl() != null) profile.setLinkedinUrl(updateDto.getLinkedinUrl());
         if (updateDto.getBio() != null) profile.setBio(updateDto.getBio());
-        if (updateDto.getReferralSlotsAvailable() != null) profile.setReferralSlotsAvailable(updateDto.getReferralSlotsAvailable());
         if (updateDto.getIsAcceptingReferrals() != null) profile.setIsAcceptingReferrals(updateDto.getIsAcceptingReferrals());
 
         AlumniProfile saved = alumniProfileRepository.save(profile);

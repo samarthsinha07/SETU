@@ -54,7 +54,7 @@ public class AdminController {
     @GetMapping("/opportunities/pending")
     public ResponseEntity<ApiResponse<List<OpportunityDto>>> getPendingOpportunities() {
         List<OpportunityDto> pending = opportunityService.getAllOpportunities(
-                OpportunityStatus.PENDING_VERIFICATION, null, null, null, null);
+                OpportunityStatus.PENDING_VERIFICATION, null, null, null, null, 100);
         return ResponseEntity.ok(ApiResponse.success("Pending opportunities fetched", pending));
     }
 

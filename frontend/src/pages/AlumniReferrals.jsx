@@ -20,7 +20,7 @@ export default function AlumniReferrals() {
       const prof = profRes.data.data;
       setAlumniProfile(prof);
       if (prof) {
-        const refRes = await referralAPI.getByAlumni(prof.id);
+        const refRes = await referralAPI.getByAlumni(prof.userId);
         setReferrals(refRes.data.data);
       }
     } catch (err) {

@@ -11,7 +11,7 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    @Value("${app.jwt.secret:9a2f8c4e7b1d3a5f8e0c2b4a6d8f1e3c5b7a9d0e2f4a6b8c1d3e5f7a9b0c2d4e}")
+    @Value("${app.jwt.secret}")
     private String jwtSecret;
 
     @Value("${app.jwt.expiration-ms:86400000}")

@@ -5,6 +5,7 @@ import com.campus.hub.entity.enums.ApplicationStatus;
 import com.campus.hub.entity.enums.OpportunityStatus;
 import com.campus.hub.entity.enums.UserRole;
 import com.campus.hub.repository.*;
+import com.campus.hub.security.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,8 @@ import java.util.Map;
 
 @Service
 public class AnalyticsService {
+
+    @Autowired private AuthorizationService authorization;
 
     @Autowired
     private UserRepository userRepository;
@@ -30,6 +33,7 @@ public class AnalyticsService {
     private SkillRepository skillRepository;
 
     public AnalyticsDto getStudentAnalytics(Long studentId) {
+        authorization.requireSelfOrAdmin(studentId);
         AnalyticsDto dto = new AnalyticsDto();
 
         Long total = applicationRepository.countByStudentId(studentId);
@@ -50,6 +54,7 @@ public class AnalyticsService {
     }
 
     public AnalyticsDto getAdminAnalytics() {
+        authorization.requireAdmin();
         AnalyticsDto dto = new AnalyticsDto();
 
         dto.setTotalUsers(userRepository.count());

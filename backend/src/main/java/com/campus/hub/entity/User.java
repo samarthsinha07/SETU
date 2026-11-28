@@ -3,6 +3,7 @@ package com.campus.hub.entity;
 import com.campus.hub.entity.enums.UserRole;
 import com.campus.hub.entity.enums.UserStatus;
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,6 +18,7 @@ public class User {
     private String email;
 
     @Column(name = "password_hash", nullable = false)
+    @JsonIgnore
     private String passwordHash;
 
     @Column(name = "first_name", nullable = false, length = 50)

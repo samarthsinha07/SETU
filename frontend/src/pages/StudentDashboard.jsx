@@ -49,18 +49,18 @@ export default function StudentDashboard() {
       />
 
       {/* Profile Completion Alert Banner if < 100% */}
-      {profile && profile.profileCompletionPercentage < 100 && (
+      {profile && profile.profileCompletionPct < 100 && (
         <div className="card flex items-center justify-between" style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(6,182,212,0.08))', borderColor: 'var(--brand-primary)' }}>
           <div className="flex items-center gap-4">
             <div className="stat-icon purple"><Sparkles size={24} /></div>
             <div>
               <h3 className="heading-sm">Complete your student profile</h3>
-              <p className="body-sm">Your profile is {profile.profileCompletionPercentage}% complete. Upload your resume and add skills to get noticed by alumni referrers!</p>
+              <p className="body-sm">Your profile is {profile.profileCompletionPct}% complete. Upload your resume and add skills to get noticed by alumni referrers!</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <div style={{ width: 120 }}>
-              <ProgressBar value={profile.profileCompletionPercentage} />
+              <ProgressBar value={profile.profileCompletionPct} />
             </div>
             <button className="btn btn-secondary btn-sm" onClick={() => navigate('/student/profile')}>Complete Profile</button>
           </div>

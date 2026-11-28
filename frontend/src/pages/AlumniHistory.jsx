@@ -16,7 +16,7 @@ export default function AlumniHistory() {
         const profRes = await alumniAPI.getProfile(user.id);
         const prof = profRes.data.data;
         if (prof) {
-          const refRes = await referralAPI.getByAlumni(prof.id);
+          const refRes = await referralAPI.getByAlumni(prof.userId);
           setHistory(refRes.data.data);
         }
       } catch (err) {

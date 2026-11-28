@@ -44,15 +44,15 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/api/auth/**", "/h2-console/**", "/api/public/**").permitAll()
+                auth.requestMatchers("/api/auth/**", "/h2-console/**", "/api/public/**", "/actuator/health").permitAll()
                     .requestMatchers("/api/student/**").hasRole("STUDENT")
-                    .requestMatchers("/api/alumni/**").hasRole("ALUMNI")
+                    .requestMatchers("/api/alumni/**").hasAnyRole("ALUMNI", "STUDENT", "ADMIN")
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     .anyRequest().authenticated()
             );
 
-        // Required for H2 Console iframe view
-        http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+        // Allows the local H2 console iframe while blocking cross-origin framing.
+        http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -62,7 +62,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        String origins = System.getProperty("app.cors.allowed-origins", System.getenv().getOrDefault("CORS_ALLOWED_ORIGINS", "http://localhost:5173"));
+        configuration.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList());
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
         configuration.setAllowCredentials(true);

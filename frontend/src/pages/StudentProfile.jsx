@@ -10,7 +10,7 @@ export default function StudentProfile() {
   const [formData, setFormData] = useState({
     department: '',
     graduationYear: 2025,
-    cgpa: 8.5,
+    cgpa: '',
     githubUrl: '',
     linkedinUrl: '',
     bio: '',
@@ -24,6 +24,7 @@ export default function StudentProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     if (!user?.id) return;
@@ -33,14 +34,14 @@ export default function StudentProfile() {
         const p = res.data.data;
         setProfile(p);
         setFormData({
-          department: p.department || '',
+          department: p.major || '',
           graduationYear: p.graduationYear || 2025,
-          cgpa: p.cgpa || 8.5,
+          cgpa: p.gpa ?? '',
           githubUrl: p.githubUrl || '',
           linkedinUrl: p.linkedinUrl || '',
           bio: p.bio || '',
         });
-        setSkills(p.userSkills || []);
+        setSkills(p.userSkills || (p.skills || []).map((skillName) => ({ skillName, proficiency: 'INTERMEDIATE' })));
         setResumes(p.resumes || []);
       } catch (err) {
         console.error('Failed to load profile:', err);
@@ -55,18 +56,27 @@ export default function StudentProfile() {
     e.preventDefault();
     setSaving(true);
     setSuccessMsg('');
+    setErrorMsg('');
     try {
       const payload = {
-        ...formData,
+        major: formData.department,
+        graduationYear: formData.graduationYear,
+        gpa: formData.cgpa === '' ? null : Number(formData.cgpa),
+        githubUrl: formData.githubUrl,
+        linkedinUrl: formData.linkedinUrl,
+        bio: formData.bio,
         userSkills: skills.map((s) => ({ skillName: s.skillName, proficiency: s.proficiency })),
         resumes: resumes.map((r) => ({ title: r.title, resumeUrl: r.resumeUrl, isPrimary: r.isPrimary })),
       };
       const res = await studentAPI.updateProfile(user.id, payload);
       setProfile(res.data.data);
+      setSkills(res.data.data.userSkills || []);
+      setResumes(res.data.data.resumes || []);
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err) {
       console.error('Failed to update profile:', err);
+      setErrorMsg(err.response?.data?.message || 'Could not save your profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -111,9 +121,9 @@ export default function StudentProfile() {
             <p className="body-sm">A 100% complete profile increases referral response rate by 3x.</p>
           </div>
           <div className="flex items-center gap-4">
-            <span className="heading-lg gradient-text">{profile.profileCompletionPercentage}%</span>
+            <span className="heading-lg gradient-text">{profile.profileCompletionPct}%</span>
             <div style={{ width: 140 }}>
-              <ProgressBar value={profile.profileCompletionPercentage} />
+              <ProgressBar value={profile.profileCompletionPct} />
             </div>
           </div>
         </div>
@@ -124,6 +134,7 @@ export default function StudentProfile() {
           <CheckCircle size={18} /> {successMsg}
         </div>
       )}
+      {errorMsg && <div className="badge badge-error" style={{ width: '100%', padding: '12px 16px', borderRadius: 8 }}>{errorMsg}</div>}
 
       <form onSubmit={handleSave} className="flex flex-col gap-8">
         {/* Personal & Academic Details */}
@@ -141,8 +152,8 @@ export default function StudentProfile() {
                 <input type="number" className="form-input" value={formData.graduationYear} onChange={(e) => setFormData({ ...formData, graduationYear: parseInt(e.target.value) })} />
               </div>
               <div className="form-group">
-                <label className="form-label">CGPA / Percentage</label>
-                <input type="number" step="0.1" className="form-input" value={formData.cgpa} onChange={(e) => setFormData({ ...formData, cgpa: parseFloat(e.target.value) })} />
+                <label className="form-label">GPA (4.0 scale)</label>
+                <input type="number" min="0" max="4" step="0.01" className="form-input" value={formData.cgpa} onChange={(e) => setFormData({ ...formData, cgpa: e.target.value === '' ? '' : Number(e.target.value) })} />
               </div>
             </div>
           </div>

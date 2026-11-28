@@ -1,14 +1,12 @@
 -- ==============================================================================
 -- Campus Opportunity & Referral Hub - Sample Seed Dataset
 -- Includes initial demo accounts:
--- Student: student@campus.edu / Password123!
--- Alumni: alumni@company.com / Password123!
--- Admin: admin@campus.edu / Password123!
+-- Development demo password for all seeded users: password.
 -- ==============================================================================
 
 USE campus_hub_db;
 
--- BCrypt hash for "Password123!": $2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i
+-- BCrypt hash for development-only demo password "password". Do not load in production.
 
 -- ROLES
 INSERT INTO roles (id, name, description) VALUES
@@ -18,11 +16,11 @@ INSERT INTO roles (id, name, description) VALUES
 
 -- USERS
 INSERT INTO users (id, email, password_hash, first_name, last_name, role, status, avatar_url, phone) VALUES
-(1, 'admin@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'System', 'Admin', 'ADMIN', 'ACTIVE', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80', '+1-555-0100'),
-(2, 'student@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Aarav', 'Sharma', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80', '+1-555-0101'),
-(3, 'alumni@company.com', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Priya', 'Verma', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80', '+1-555-0102'),
-(4, 'rohan.student@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Rohan', 'Gupta', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80', '+1-555-0103'),
-(5, 'vikram.alumni@ey.com', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Vikram', 'Aditya', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80', '+1-555-0104');
+(1, 'admin@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'System', 'Admin', 'ADMIN', 'ACTIVE', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80', '+1-555-0100'),
+(2, 'student@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Aarav', 'Sharma', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80', '+1-555-0101'),
+(3, 'alumni@company.com', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Priya', 'Verma', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80', '+1-555-0102'),
+(4, 'rohan.student@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Rohan', 'Gupta', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80', '+1-555-0103'),
+(5, 'vikram.alumni@ey.com', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Vikram', 'Aditya', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80', '+1-555-0104');
 
 -- USER ROLES
 INSERT INTO user_roles (user_id, role_id) VALUES
@@ -79,10 +77,10 @@ INSERT INTO resumes (id, user_id, title, file_url, is_primary) VALUES
 
 -- OPPORTUNITIES
 INSERT INTO opportunities (id, company_id, title, description, opportunity_type, location, work_mode, experience_level, salary_range, deadline, status, created_by_user_id) VALUES
-(1, 1, 'Associate Consultant - Full Stack Java Developer', 'We are looking for high-performing graduates skilled in Java 17, Spring Boot, microservices, and React 18 to join our Technology Consulting division.', 'FULL_TIME', 'Bengaluru / Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹8,50,000 - ₹12,00,000 LPA', '2026-09-30', 'PUBLISHED', 1),
-(2, 1, 'Cybersecurity & Cloud Systems Analyst', 'Opportunity to work on enterprise cloud security, IAM, JWT, Spring Security, and AWS infrastructure.', 'FULL_TIME', 'Gurugram', 'REMOTE', 'ENTRY_LEVEL', '₹9,00,000 - ₹11,50,000 LPA', '2026-10-15', 'PUBLISHED', 1),
-(3, 2, 'Software Engineering Intern - Summer 2026', 'Work alongside world-class engineers on scalable distributed systems, search index optimization, and Web frontend apps.', 'INTERNSHIP', 'Bengaluru', 'ON_SITE', 'INTERN', '₹80,000 / month', '2026-08-31', 'PUBLISHED', 1),
-(4, 3, 'Graduate Engineer Trainee (GET)', 'Entry-level software development position working on Microsoft Azure enterprise cloud solutions.', 'FULL_TIME', 'Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹14,00,000 - ₹18,00,000 LPA', '2026-09-15', 'PENDING_VERIFICATION', 1);
+(1, 1, 'Associate Consultant - Full Stack Java Developer', 'We are looking for high-performing graduates skilled in Java 17, Spring Boot, microservices, and React 18 to join our Technology Consulting division.', 'FULL_TIME', 'Bengaluru / Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹8,50,000 - ₹12,00,000 LPA', '2027-09-30', 'PUBLISHED', 1),
+(2, 1, 'Cybersecurity & Cloud Systems Analyst', 'Opportunity to work on enterprise cloud security, IAM, JWT, Spring Security, and AWS infrastructure.', 'FULL_TIME', 'Gurugram', 'REMOTE', 'ENTRY_LEVEL', '₹9,00,000 - ₹11,50,000 LPA', '2027-10-15', 'PUBLISHED', 1),
+(3, 2, 'Software Engineering Intern - Summer 2027', 'Work alongside world-class engineers on scalable distributed systems, search index optimization, and Web frontend apps.', 'INTERNSHIP', 'Bengaluru', 'ON_SITE', 'INTERN', '₹80,000 / month', '2027-08-31', 'PUBLISHED', 1),
+(4, 3, 'Graduate Engineer Trainee (GET)', 'Entry-level software development position working on Microsoft Azure enterprise cloud solutions.', 'FULL_TIME', 'Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹14,00,000 - ₹18,00,000 LPA', '2027-09-15', 'PENDING_VERIFICATION', 1);
 
 -- APPLICATIONS
 INSERT INTO applications (id, student_id, opportunity_id, resume_id, cover_letter, current_status, applied_at) VALUES

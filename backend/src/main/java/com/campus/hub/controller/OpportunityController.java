@@ -26,8 +26,9 @@ public class OpportunityController {
             @RequestParam(required = false) OpportunityType type,
             @RequestParam(required = false) WorkMode mode,
             @RequestParam(required = false) String query,
-            @RequestParam(required = false) Long userId) {
-        List<OpportunityDto> list = opportunityService.getAllOpportunities(status, type, mode, query, userId);
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "100") int limit) {
+        List<OpportunityDto> list = opportunityService.getAllOpportunities(status, type, mode, query, userId, limit);
         return ResponseEntity.ok(ApiResponse.success("Opportunities fetched", list));
     }
 
