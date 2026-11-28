@@ -1,6 +1,6 @@
 # SETU — Campus Opportunity & Referral Hub
 
-SETU is a full-stack application for students and alumni to connect around job opportunities and referrals. Students can maintain career profiles, explore opportunities, track applications, and request referrals. Alumni can manage their profiles and referral requests. Administrators can review platform activity and moderate opportunities, companies, and accounts.
+> A full-stack application that helps students explore opportunities, track applications, and connect with alumni for referrals.
 
 The repository contains a React client and a Spring Boot REST API. The API uses an in-memory H2 database for local development and PostgreSQL with Flyway migrations in production.
 
