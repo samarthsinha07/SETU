@@ -1,356 +1,408 @@
-# 🎓 SETU - Campus Opportunity & Referral Hub
+# SETU — Campus Opportunity & Referral Hub
 
-> **Enterprise-Ready Java Full Stack Platform (Target: EY GDS / Senior SDE Level)**
-> A high-performance, portfolio-grade system bridging Students, Alumni Referrers, Corporate Recruiters, and Administrators for campus placements, referral marketplaces, and recruitment analytics.
+SETU is a full-stack application for students and alumni to connect around job opportunities and referrals. Students can maintain career profiles, explore opportunities, track applications, and request referrals. Alumni can manage their profiles and referral requests. Administrators can review platform activity and moderate opportunities, companies, and accounts.
 
-[![Java](https://img.shields.io/badge/Java-17%2B-orange.svg?style=for-the-badge&logo=openjdk)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-green.svg?style=for-the-badge&logo=springboot)](https://spring.io/projects/spring-boot)
-[![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-blue.svg?style=for-the-badge&logo=springsecurity)](https://spring.io/projects/spring-security)
-[![React](https://img.shields.io/badge/React-18.2-61dafb.svg?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.1-646cff.svg?style=for-the-badge&logo=vite)](https://vitejs.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Production-blue.svg?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg?style=for-the-badge)](LICENSE)
+The repository contains a React client and a Spring Boot REST API. The API uses an in-memory H2 database for local development and PostgreSQL with Flyway migrations in production.
 
----
+[![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot 3.2.3](https://img.shields.io/badge/Spring%20Boot-3.2.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=222)](https://react.dev/)
+[![Vite 5](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![PostgreSQL](https://img.shields.io/badge/Production%20DB-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![H2](https://img.shields.io/badge/Development%20DB-H2-09476B)](https://www.h2database.com/)
 
-## 🏛️ System Architecture & Engineering Blueprint
+## Contents
 
-### 1. Multi-Tier Layered Architecture
+- [Capabilities](#capabilities)
+- [Architecture](#architecture)
+- [Application lifecycle](#application-lifecycle)
+- [Data model](#data-model)
+- [Technology](#technology)
+- [Repository layout](#repository-layout)
+- [Run locally](#run-locally)
+- [API reference](#api-reference)
+- [Configuration](#configuration)
+- [Deployment](#deployment)
+- [Screenshots and demo](#screenshots-and-demo)
+- [Potential next steps](#potential-next-steps)
+
+## Capabilities
+
+### Student
+
+- Maintain a profile with academic details, skills, portfolio links, and resume URLs.
+- Browse and filter published opportunities; bookmark opportunities of interest.
+- Submit applications and follow their status history.
+- Find alumni and send referral requests.
+- View in-app notifications and student application analytics.
+
+### Alumni
+
+- Maintain a profile with company, designation, experience, and referral availability.
+- Browse the alumni directory and manage incoming referral requests.
+- Create opportunities for administrator review.
+- View referral history and in-app notifications.
+
+### Administrator
+
+- Review and verify companies and opportunities.
+- View users and change account status.
+- Review platform analytics and audit logs.
+- Access the administrator dashboard and notifications.
+
+Self-registration supports the `STUDENT` and `ALUMNI` roles. The production administrator is created from environment variables at startup; admin credentials are not stored in the repository.
+
+## Architecture
 
 ```mermaid
-graph TB
-    subgraph PresentationTier ["Client Tier (React 18 + Vite)"]
-        UI["UI Layer: Public Landing, Student Portal, Alumni Hub, Admin Console"]
-        State["State & Context: AuthContext, Role Guards, React Router v6"]
-        APIClient["API Client: Axios Interceptors (JWT Bearer Token Injection)"]
-    end
+flowchart LR
+    Browser[React 18 + Vite browser app]
+    Client[React Router + Axios client]
+    API[Spring Boot REST API]
+    Auth[Spring Security + JWT]
+    Services[Application services]
+    Data[Spring Data JPA / Hibernate]
+    H2[(H2 in development)]
+    PG[(PostgreSQL in production)]
 
-    subgraph SecurityTier ["Security & Gateway Layer (Spring Security)"]
-        Cors["CorsFilter & HeaderWriterFilter"]
-        JwtFilter["JwtAuthFilter (Header Extraction & Claims Validation)"]
-        AuthProvider["UserDetailsService (UserDetails Extraction)"]
-        SecurityConfig["SecurityConfig (RBAC & Method-Level PreAuthorize)"]
-    end
-
-    subgraph ApplicationTier ["Business Logic Tier (Spring Boot Services)"]
-        Controller["REST Controllers (AuthController, Student, Alumni, Opportunity, Application, Admin)"]
-        Services["Services (AuthService, StudentService, ApplicationService, ReferralService, AdminService)"]
-        DTOs["DTO Mappings (RegisterRequest, OpportunityDto, ApplicationDto, AnalyticsDto)"]
-        Events["Notification & Audit Logging Engine"]
-    end
-
-    subgraph PersistenceTier ["Database & ORM Tier (Spring Data JPA)"]
-        Repositories["14 Spring Data JPA Repositories (Custom JPQL & Derived Queries)"]
-        Entities["14 JPA Entities (User, StudentProfile, Application, Opportunity, etc.)"]
-        RDBMS[("PostgreSQL Production / H2 Development")]
-    end
-
-    UI --> State
-    State --> APIClient
-    APIClient -->|HTTPS REST APIs| Cors
-    Cors --> JwtFilter
-    JwtFilter --> AuthProvider
-    AuthProvider --> SecurityConfig
-    SecurityConfig --> Controller
-    Controller --> Services
-    Services --> DTOs
-    Services --> Events
-    Services --> Repositories
-    Repositories --> Entities
-    Entities --> RDBMS
+    Browser --> Client
+    Client -->|JSON / Bearer token| API
+    API --> Auth
+    Auth --> Services
+    Services --> Data
+    Data --> H2
+    Data --> PG
 ```
 
----
+The frontend stores the issued JWT in browser `localStorage` and sends it as a Bearer token on API requests. Successful controller responses use a JSON envelope with `success`, `message`, `data`, and `timestamp` fields. Login, registration, and the health endpoint are public; other API routes require authentication, with role and ownership checks applied by the security configuration and services.
 
-### 2. Application Lifecycle State Machine (Kanban Progression)
+## Application lifecycle
 
-The application lifecycle follows a strict state machine pattern with automatic historical audit logging on every stage transition:
+Applications use the statuses defined by the backend enum. The service validates transitions when an application status is changed.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> APPLIED : Student submits application + attaches resume
-    APPLIED --> SCREENING : Recruiter / Admin initiates resume screening
-    SCREENING --> OA : Shortlisted for Online Technical Assessment
-    OA --> TECH_INTERVIEW : Clears OA, invited for Tech Interview round
-    TECH_INTERVIEW --> HR_INTERVIEW : Clears Tech Interview, invited for HR round
-    HR_INTERVIEW --> SELECTED : Offered role (Placement Successful)
-
-    APPLIED --> REJECTED : Application declined
-    SCREENING --> REJECTED : Screened out
-    OA --> REJECTED : Assessment failed
-    TECH_INTERVIEW --> REJECTED : Tech round unsuccessful
-    HR_INTERVIEW --> REJECTED : HR round unsuccessful
-
-    SELECTED --> [*]
-    REJECTED --> [*]
+    [*] --> APPLIED
+    APPLIED --> SCREENING
+    SCREENING --> OA
+    OA --> TECH_INTERVIEW
+    TECH_INTERVIEW --> HR_INTERVIEW
+    HR_INTERVIEW --> SELECTED
+    APPLIED --> REJECTED
+    SCREENING --> REJECTED
+    OA --> REJECTED
+    TECH_INTERVIEW --> REJECTED
+    HR_INTERVIEW --> REJECTED
 ```
 
----
+The available application statuses are `APPLIED`, `SCREENING`, `OA`, `TECH_INTERVIEW`, `HR_INTERVIEW`, `SELECTED`, and `REJECTED`.
 
-### 3. Alumni Referral Matching Flow
+## Data model
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Student as Student
-    participant Portal as React Frontend
-    participant Gateway as Spring Security Gateway
-    participant RefService as ReferralService
-    participant NotifService as NotificationService
-    actor Alumni as Alumni Referrer
-
-    Student->>Portal: Search alumni by Target Company & Skills
-    Portal->>Gateway: GET /api/alumni/directory?company=Google
-    Gateway-->>Portal: List of verified alumni
-    Student->>Portal: Submit referral request with target job ID & message
-    Portal->>Gateway: POST /api/referrals (Student ID, Alumni ID, Opp ID, Note)
-    Gateway->>RefService: Process request & persist entity
-    RefService->>NotifService: Trigger real-time notification to Alumni
-    NotifService-->>Alumni: In-App Alert: "New Referral Request Received"
-    Alumni->>Portal: Review request & student resume
-    Alumni->>Gateway: PATCH /api/referrals/{id}/status (Status = REFERRED, Feedback)
-    Gateway->>RefService: Update referral status & record feedback
-    RefService->>NotifService: Trigger status update notification
-    NotifService-->>Student: Alert: "Your Referral Request was ACCEPTED!"
-```
-
----
-
-### 4. Database Entity-Relationship Diagram (ERD)
+The production schema is defined in `backend/src/main/resources/db/migration/V1__create_application_schema.sql`.
 
 ```mermaid
 erDiagram
-    users ||--o| student_profiles : "1:1"
-    users ||--o| alumni_profiles : "1:1"
-    companies ||--o{ alumni_profiles : "1:N"
-    companies ||--o{ opportunities : "1:N"
-    users ||--o{ opportunities : "creates (Recruiter/Admin)"
-    users ||--o{ resumes : "1:N"
-    users ||--o{ applications : "student applies"
-    opportunities ||--o{ applications : "has applications"
-    applications ||--o{ application_status_history : "tracks transitions"
-    users ||--o{ referral_requests : "student requests"
-    users ||--o{ referral_requests : "alumni receives"
-    opportunities ||--o{ referral_requests : "optional target"
-    users ||--o{ bookmarks : "saves"
-    opportunities ||--o{ bookmarks : "bookmarked in"
-    users ||--o{ user_skills : "has"
-    skills ||--o{ user_skills : "assigned to"
-    users ||--o{ notifications : "receives"
-    users ||--o{ audit_logs : "actor"
+    USERS ||--o| STUDENT_PROFILES : has
+    USERS ||--o| ALUMNI_PROFILES : has
+    COMPANIES ||--o{ ALUMNI_PROFILES : employs
+    COMPANIES ||--o{ OPPORTUNITIES : lists
+    USERS ||--o{ OPPORTUNITIES : creates
+    USERS ||--o{ RESUMES : owns
+    USERS ||--o{ APPLICATIONS : submits
+    OPPORTUNITIES ||--o{ APPLICATIONS : receives
+    APPLICATIONS ||--o{ APPLICATION_STATUS_HISTORY : records
+    USERS ||--o{ APPLICATION_STATUS_HISTORY : changes
+    USERS ||--o{ REFERRAL_REQUESTS : requests
+    USERS ||--o{ REFERRAL_REQUESTS : receives
+    OPPORTUNITIES o|--o{ REFERRAL_REQUESTS : relates_to
+    USERS ||--o{ USER_SKILLS : has
+    SKILLS ||--o{ USER_SKILLS : assigned
+    USERS ||--o{ BOOKMARKS : saves
+    OPPORTUNITIES ||--o{ BOOKMARKS : bookmarked
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS o|--o{ AUDIT_LOGS : acts_in
+
+    USERS {
+        bigint id PK
+        string email UK
+        string role
+        string status
+    }
+    STUDENT_PROFILES {
+        bigint id PK
+        bigint user_id FK,UK
+        string major
+        decimal gpa
+    }
+    ALUMNI_PROFILES {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint company_id FK
+        string designation
+    }
+    COMPANIES {
+        bigint id PK
+        string name UK
+        boolean is_verified
+    }
+    OPPORTUNITIES {
+        bigint id PK
+        bigint company_id FK
+        bigint created_by_user_id FK
+        string status
+        date deadline
+    }
+    RESUMES {
+        bigint id PK
+        bigint user_id FK
+        string file_url
+    }
+    APPLICATIONS {
+        bigint id PK
+        bigint student_id FK
+        bigint opportunity_id FK
+        bigint resume_id FK
+        string current_status
+    }
+    APPLICATION_STATUS_HISTORY {
+        bigint id PK
+        bigint application_id FK
+        bigint changed_by_user_id FK
+        string status
+    }
+    REFERRAL_REQUESTS {
+        bigint id PK
+        bigint student_id FK
+        bigint alumni_id FK
+        bigint opportunity_id FK
+        string status
+    }
+    SKILLS {
+        bigint id PK
+        string name UK
+        string category
+    }
+    USER_SKILLS {
+        bigint id PK
+        bigint user_id FK
+        bigint skill_id FK
+        string proficiency_level
+    }
+    BOOKMARKS {
+        bigint id PK
+        bigint user_id FK
+        bigint opportunity_id FK
+    }
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        boolean is_read
+    }
+    AUDIT_LOGS {
+        bigint id PK
+        bigint user_id FK
+        string action
+        string entity_type
+    }
 ```
 
----
+`student_profiles` and `alumni_profiles` each have a unique user reference. Applications and bookmarks also enforce uniqueness for a user/opportunity pair. Resumes are stored as URL references; this project does not implement file upload or object storage.
 
-## 🔥 Comprehensive Feature Matrix
+## Technology
 
-| Feature Module | Capabilities & Technical Highlights |
-| :--- | :--- |
-| **Authentication & RBAC** | Stateless JWT authentication, BCrypt password hashing, pre-configured roles (`ROLE_STUDENT`, `ROLE_ALUMNI`, `ROLE_ADMIN`), auto token persistence in `localStorage`. |
-| **Student Portal** | Profile completeness meter, skill proficiency tagging, multi-resume link management, job explorer with multi-param search/filtering, interactive Kanban tracker with stage timeline. |
-| **Alumni Referral Hub** | Directory of verified alumni searchable by target company, status update workflow (`ACCEPTED`, `REFERRED`, `INFO_NEEDED`, `DECLINED`), advice notes. |
-| **Admin Console** | System-wide analytics (total placements, application conversion rates), user account activation/suspension, job verification queue, system audit trail. |
-| **Notification Engine** | Real-time notifications for application status shifts, referral acceptances, and verification approvals with unread count tracking. |
-| **SaaS UI/UX Design System** | Modern dark glassmorphism theme, curated HSL color palette, typography hierarchy (Inter & JetBrains Mono), smooth CSS micro-animations, mobile responsive layouts. |
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 18, Vite 5, React Router 6, Axios, Lucide React, CSS |
+| Backend | Java 17, Spring Boot 3.2.3, Spring Web, Spring Security, Spring Data JPA, Hibernate, Bean Validation |
+| Authentication | JWT with JJWT; BCrypt password hashing |
+| Database | H2 for development; PostgreSQL for production; Flyway migrations |
+| Build and deployment | Maven Wrapper, npm, Docker, Render Blueprint, Vercel configuration |
 
----
+## Repository layout
 
-## 🛠️ Technology Stack Breakdown
-
-| Tier | Component | Technology Selection | Rationale / Benefits |
-| :--- | :--- | :--- | :--- |
-| **Frontend** | Framework | **React 18.2** | Component reusability, virtual DOM performance, hook-based state management. |
-| | Build Tool | **Vite 5.1** | Sub-second HMR (Hot Module Replacement) and optimized production bundles. |
-| | Routing | **React Router v6** | Declarative nested routing with custom `ProtectedRoute` RBAC guards. |
-| | HTTP Client | **Axios 1.6** | Centralized instance with automatic Bearer JWT injection & 401 interceptors. |
-| | Design | **Vanilla CSS3** | Maximum CSS custom property control, zero framework bloat, glassmorphism. |
-| **Backend** | Language | **Java 17 LTS** | Sealed classes, records, text blocks, strong typing, and enterprise runtime. |
-| | Framework | **Spring Boot 3.2.3** | Automated dependency injection, embedded Tomcat 10, starter modules. |
-| | Security | **Spring Security 6** | Method-level authorization (`@PreAuthorize`), stateless session policy. |
-| | ORM | **Spring Data JPA** | Hibernate ORM, repository abstraction, auto dialect resolution. |
-| **Database** | RDBMS | **PostgreSQL / H2** | Versioned Flyway migrations for production and seeded H2 for local development. |
-
----
-
-## ⚡ Quick Start & Setup Guide
-
-### 1. Prerequisites
-- **JDK 17** or higher installed (`java -version`)
-- **Node.js 18+** and **npm** installed (`npm -v`)
-
----
-
-### 2. Environment Configuration
-
-The platform uses **Spring Profiles** for clean environment separation:
-
-- **`dev` profile** (default): Zero-config local execution with in-memory H2 database and a development-only JWT signing key. No environment variables required.
-- **`prod` profile**: Requires all security credentials via environment variables. Application will fail to start if `APP_JWT_SECRET` or `DB_PASSWORD` are missing.
-
-#### Production Environment Variables (refer to `.env.example`):
-
-| Variable | Description | Required |
-| :--- | :--- | :---: |
-| `SPRING_PROFILES_ACTIVE` | Set to `prod` for production | **Yes** |
-| `APP_JWT_SECRET` | HMAC-SHA256 JWT signing key (minimum 256 bits / 32 characters) | **Yes** |
-| `DB_URL` | JDBC URL for PostgreSQL production database | **Yes** |
-| `DB_USERNAME` | Database username | **Yes** |
-| `DB_PASSWORD` | Database password | **Yes** |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Initial production administrator; password must be at least 12 characters | **Yes** |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origin allowlist | **Yes** |
-
-#### Setting Environment Variables:
-- **PowerShell (Windows)**:
-  ```powershell
-  $env:SPRING_PROFILES_ACTIVE="prod"
-  $env:APP_JWT_SECRET="your_production_256_bit_jwt_secret_here"
-  $env:DB_URL="jdbc:postgresql://localhost:5432/campus_hub_db"
-  $env:DB_USERNAME="campus_hub"
-  $env:DB_PASSWORD="your_database_password_here"
-  $env:ADMIN_EMAIL="admin@example.com"
-  $env:ADMIN_PASSWORD="your_unique_12_character_password"
-  ```
-- **Bash / Linux / macOS**:
-  ```bash
-  export SPRING_PROFILES_ACTIVE=prod
-  export APP_JWT_SECRET="your_production_256_bit_jwt_secret_here"
-  export DB_URL="jdbc:postgresql://localhost:5432/campus_hub_db"
-  export DB_USERNAME=campus_hub
-  export DB_PASSWORD="your_database_password_here"
-  export ADMIN_EMAIL=admin@example.com
-  export ADMIN_PASSWORD="your_unique_12_character_password"
-  ```
-
----
-
-### 3. Launch Backend Application
-
-```bash
-# Navigate to the backend directory
-cd backend
-
-# Execute the local Maven wrapper to compile and run Spring Boot
-./mvnw spring-boot:run
-```
-> Backend starts at **`http://localhost:8080`**
-> H2 In-Memory Console available at **`http://localhost:8080/h2-console`**
-
----
-
-### 4. Launch Frontend Application
-
-```bash
-# Navigate to the frontend directory
-cd frontend
-
-# Install node packages
-npm install
-
-# Start Vite dev server
-npm run dev
-```
-> Frontend application starts at **`http://localhost:5173`**
-
-### Render and Vercel Deployment
-
-- Create a Render PostgreSQL database first, then connect the repository to Render using the root `render.yaml`; it builds the Java 17 backend image. Use the database's internal host and database name to set `DB_URL` to `jdbc:postgresql://<internal-host>:5432/<database-name>`, and set `DB_USERNAME` and `DB_PASSWORD` from the database's Info page. Keep the API service and database in the same region. Set `CORS_ALLOWED_ORIGINS`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` in the Render service. Flyway applies `backend/src/main/resources/db/migration` on startup.
-- Create a Vercel project with `frontend` as its root directory, build command `npm run build`, and output directory `dist`. Set `VITE_API_BASE_URL` to the Render backend URL ending in `/api`.
-- Keep the Vercel site origin in Render’s comma-separated `CORS_ALLOWED_ORIGINS` value. The Render health check uses `/actuator/health`.
-- Run backend verification with `backend/mvnw test` (Windows: `backend/mvnw.cmd test`) and frontend compilation with `cd frontend && npm run build`.
-
----
-
-## 🔑 Pre-Seeded Demo Credentials
-
-Use the one-click demo credentials on the login screen to test each role:
-
-```tsv
-Role       Email                     Password     Key Testing Highlights
---------------------------------------------------------------------------------------------------
-Student    student@campus.edu        password     Explore Jobs, Applications, Request Referrals
-Alumni     alumni@company.com        password     Manage Incoming Referrals, Profile & History
-Admin      admin@campus.edu          password     Platform Analytics, User Moderation, Audit Logs
-```
-
-These low-strength demo accounts are loaded only by the local development seed scripts. Production uses Flyway migrations and the `ADMIN_EMAIL` / `ADMIN_PASSWORD` bootstrap variables instead.
-
----
-
-## 🔌 REST API Endpoints Specification
-
-### 🔐 Authentication Controller (`/api/auth`)
-- `POST /api/auth/register` — Register a new Student or Alumni user
-- `POST /api/auth/login` — Authenticate credentials and receive JWT token
-
-### 🎓 Student Controller (`/api/student`)
-- `GET /api/student/profile/{userId}` — Fetch student profile, skills, resumes & completion %
-- `PUT /api/student/profile/{userId}` — Update academic details, skills, and resume links
-
-### 💼 Alumni Controller (`/api/alumni`)
-- `GET /api/alumni/directory` — List verified alumni (filterable by target company)
-- `GET /api/alumni/profile/{userId}` — Fetch alumni profile details
-- `PUT /api/alumni/profile/{userId}` — Update alumni designation, experience, and referral slots
-
-### 💼 Opportunity Controller (`/api/opportunities`)
-- `GET /api/opportunities` — Search and filter job listings by title, company, type, and work mode
-- `GET /api/opportunities/{id}` — Fetch detailed opportunity specifications
-- `POST /api/opportunities` — Create new job listing (Recruiter / Admin)
-- `POST /api/opportunities/{id}/bookmark` — Toggle opportunity bookmark
-
-### 📑 Application Controller (`/api/applications`)
-- `POST /api/applications` — Submit job application with attached resume ID & cover letter
-- `GET /api/applications/student/{studentId}` — Fetch all student applications
-- `PATCH /api/applications/{id}/status` — Advance application status in recruitment pipeline
-
-### 🤝 Referral Controller (`/api/referrals`)
-- `POST /api/referrals` — Send referral request to alumni
-- `GET /api/referrals/student/{studentId}` — Fetch student's outbound referral requests
-- `GET /api/referrals/alumni/{alumniId}` — Fetch alumni's inbound referral requests
-- `PATCH /api/referrals/{id}/status` — Update referral request status & add feedback notes
-
-### 📊 Admin Controller (`/api/admin`)
-- `GET /api/admin/users` — List all registered users
-- `PATCH /api/admin/users/{userId}/status` — Toggle user account status (`ACTIVE` / `SUSPENDED`)
-- `GET /api/admin/opportunities/pending` — Fetch job listings awaiting verification
-- `PATCH /api/admin/opportunities/{id}/verify` — Approve or reject pending job listings
-- `GET /api/admin/audit-logs` — Access immutable system security audit logs
-
----
-
-## 📜 Project Structure
-
-```
+```text
 SETU/
 ├── backend/
 │   ├── pom.xml
-│   ├── mvnw & mvnw.cmd
-│   └── src/main/
-│       ├── java/com/campus/hub/
-│       │   ├── entity/            # 14 Core JPA Entities
-│       │   ├── repository/        # 14 JPA Repositories
-│       │   ├── dto/               # Request/Response Data Transfer Objects
-│       │   ├── service/           # 9 Business Logic Services
-│       │   ├── controller/        # 9 REST Controllers
-│       │   ├── security/          # JwtUtils, JwtAuthFilter, SecurityConfig
-│       │   └── exception/         # GlobalExceptionHandler & Custom Exceptions
-│       └── resources/
-│           ├── application.properties
-│           ├── schema-h2.sql      # Database DDL
-│           └── data-h2.sql        # Database Seed Data
-└── frontend/
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── index.css              # Premium SaaS Dark Design System
-        ├── App.jsx                # React Router v6 Configuration
-        ├── services/api.js        # Centralized Axios Client & JWT Interceptors
-        ├── context/AuthContext.jsx # Authentication State Provider
-        ├── components/            # Sidebar, ProtectedRoute, UI Components
-        └── pages/                 # 15 React Pages (Student, Alumni, Admin)
+│   ├── mvnw / mvnw.cmd
+│   └── src/
+│       ├── main/java/com/campus/hub/
+│       │   ├── config/       # Admin bootstrap and application config
+│       │   ├── controller/  # REST endpoints
+│       │   ├── dto/         # Request and response objects
+│       │   ├── entity/      # JPA entities and enums
+│       │   ├── exception/   # Error handling and exceptions
+│       │   ├── repository/ # Spring Data repositories
+│       │   ├── security/   # JWT and authorization policies
+│       │   └── service/    # Business logic
+│       ├── main/resources/
+│       │   ├── db/migration/ # PostgreSQL Flyway migrations
+│       │   ├── application*.properties
+│       │   ├── schema-h2.sql
+│       │   └── data-h2.sql  # Development seed data
+│       └── test/            # Backend unit tests
+├── frontend/
+│   ├── package.json
+│   ├── vercel.json
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       └── services/api.js
+├── Dockerfile
+├── render.yaml
+└── README.md
 ```
 
----
+## Run locally
 
-## 📄 License
+### Requirements
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+- Java 17
+- Node.js and npm
+
+No external database is needed for the default local profile. The backend defaults to the `dev` profile, which initializes an in-memory H2 database from the development schema and seed scripts.
+
+### Start the backend
+
+In a terminal from the repository root:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+On macOS or Linux, use `./mvnw spring-boot:run` instead. The API listens on `http://localhost:8080`; its health endpoint is `http://localhost:8080/actuator/health`.
+
+### Start the frontend
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend on port 8080.
+
+The sign-in page has demo-account autofill for the development seed data. The seeded accounts are development-only and are not created in production.
+
+### Build and test
+
+```powershell
+# Backend, from backend/
+.\mvnw.cmd verify
+
+# Frontend, from frontend/
+npm run build
+```
+
+## API reference
+
+The API is rooted at `/api`. Send `Authorization: Bearer <token>` for authenticated requests. Login and registration return the token in the response data. Admin endpoints require the `ADMIN` role. Student and alumni operations also enforce role and record ownership rules in the application services.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Register a student or alumni account |
+| `POST` | `/api/auth/login` | Authenticate and receive a JWT |
+| `GET` | `/api/student/profile/{userId}` | Read a student profile |
+| `PUT` | `/api/student/profile/{userId}` | Update a student profile |
+| `GET` | `/api/alumni/directory?company={name}` | List alumni; company filter is optional |
+| `GET` | `/api/alumni/profile/{userId}` | Read an alumni profile |
+| `PUT` | `/api/alumni/profile/{userId}` | Update an alumni profile |
+| `GET` | `/api/opportunities` | List opportunities; accepts optional `status`, `type`, `mode`, `query`, `userId`, and `limit` filters |
+| `GET` | `/api/opportunities/{id}` | Read opportunity details; optional `userId` supports bookmark state |
+| `POST` | `/api/opportunities?userId={userId}` | Create an opportunity (alumni or admin) |
+| `PATCH` | `/api/opportunities/{id}/status?status={status}` | Change opportunity status (admin) |
+| `POST` | `/api/opportunities/{id}/bookmark?userId={userId}` | Toggle an opportunity bookmark |
+| `GET` | `/api/opportunities/bookmarks/{userId}` | List a user's bookmarked opportunities |
+| `GET` | `/api/applications/student/{studentId}` | List a student's applications |
+| `GET` | `/api/applications/opportunity/{opportunityId}` | List applications for an opportunity |
+| `GET` | `/api/applications/{id}` | Read an application |
+| `POST` | `/api/applications?studentId={id}&opportunityId={id}[&resumeId={id}]` | Submit an application; optional request body is the cover-letter text |
+| `PATCH` | `/api/applications/{id}/status?status={status}[&notes={text}]&adminOrRecruiterUserId={id}` | Change application status |
+| `GET` | `/api/referrals/student/{studentId}` | List a student's referral requests |
+| `GET` | `/api/referrals/alumni/{alumniId}` | List referral requests received by alumni |
+| `POST` | `/api/referrals?studentId={id}&alumniId={id}[&opportunityId={id}]` | Create a referral request; request body is the message text |
+| `PATCH` | `/api/referrals/{id}/status?status={status}[&feedbackNotes={text}]` | Update referral request status and optional feedback |
+| `GET` | `/api/notifications/{userId}` | List a user's notifications |
+| `GET` | `/api/notifications/{userId}/unread-count` | Get unread notification count |
+| `PATCH` | `/api/notifications/{id}/read` | Mark a notification as read |
+| `GET` | `/api/analytics/student/{studentId}` | Read student analytics (student or admin) |
+| `GET` | `/api/analytics/admin` | Read platform analytics (admin) |
+| `GET` | `/api/admin/users` | List users (admin) |
+| `PATCH` | `/api/admin/users/{userId}/status?status={status}&adminId={id}` | Change account status (admin) |
+| `PATCH` | `/api/admin/companies/{companyId}/verify?verified={true-or-false}&adminId={id}` | Verify or unverify a company (admin) |
+| `GET` | `/api/admin/opportunities/pending` | List opportunities awaiting verification (admin) |
+| `PATCH` | `/api/admin/opportunities/{id}/verify?status={status}` | Update opportunity verification status (admin) |
+| `GET` | `/api/admin/audit-logs` | List audit logs (admin) |
+
+Successful controller responses follow this shape:
+
+```json
+{
+  "success": true,
+  "message": "...",
+  "data": {},
+  "timestamp": "..."
+}
+```
+
+## Configuration
+
+The root `.env.example` lists production environment variables. The development profile has defaults and does not require it.
+
+| Variable | Required when | Purpose |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | Production | Set to `prod`; local default is `dev` |
+| `DB_URL` | Production | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/setu` |
+| `DB_USERNAME` | Production | PostgreSQL username |
+| `DB_PASSWORD` | Production | PostgreSQL password |
+| `APP_JWT_SECRET` | Production | Secret used to sign JWTs; provide a strong secret and keep it private |
+| `CORS_ALLOWED_ORIGINS` | Production | Comma-separated browser origins allowed to call the API |
+| `ADMIN_EMAIL` | Production | Email for the initial admin account |
+| `ADMIN_PASSWORD` | Production | Initial admin password; must be at least 12 characters |
+| `VITE_API_BASE_URL` | Frontend deployment | API base URL including `/api`, e.g. `https://setu-api.onrender.com/api` |
+| `PORT` | Host-provided | HTTP port; the backend uses 8080 locally when unset |
+
+Do not commit real credentials or production secrets. The production seed does not contain the local demo accounts.
+
+## Deployment
+
+### Render API
+
+The root `render.yaml` describes the Docker-based Spring Boot API and its health check. Create a PostgreSQL database in Render first, then create a Blueprint from the repository and the branch containing this README revision. When prompted for the `sync: false` values, enter:
+
+- `DB_URL`: `jdbc:postgresql://<internal-host>:5432/<database-name>`
+- `DB_USERNAME` and `DB_PASSWORD`: from the database's connection details
+- `CORS_ALLOWED_ORIGINS`: use `http://localhost:5173` temporarily, then replace it with the deployed frontend origin after frontend deployment
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your initial administrator credentials
+
+Keep the API and database in the same region. `APP_JWT_SECRET` is generated by the Blueprint. The API health check is `/actuator/health`.
+
+### Vercel frontend
+
+Create a Vercel project from the same repository and branch with:
+
+- **Root directory:** `frontend`
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Environment variable:** `VITE_API_BASE_URL=https://<render-api-host>/api`
+
+The `frontend/vercel.json` rewrite sends client-side routes to `index.html`. Set the exact deployed Vercel origin in the Render API's `CORS_ALLOWED_ORIGINS` value, then redeploy the API.
+
+The frontend can also be hosted as a Render Static Site; that requires a separate static-site service configured with the same frontend root, build output, API URL, and an SPA fallback rewrite. It is not included in the current root Blueprint.
+
+## Screenshots and demo
+
+No public live demo or screenshot assets are currently checked into this repository. For a local preview, follow [Run locally](#run-locally). The sign-in page's demo-account autofill is intended only for the local development seed database.
+
+## Potential next steps
+
+- Add API integration tests and frontend end-to-end tests for the main student, alumni, and admin workflows.
+- Add managed file storage for resumes instead of storing resume URLs only.
+- Add email or push delivery alongside the existing in-app notification records.
+- Publish a hosted demo and add current screenshots after deployment.
+- Add a continuous-integration workflow for builds and tests.
