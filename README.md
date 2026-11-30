@@ -42,7 +42,7 @@ graph TB
     subgraph PersistenceTier ["Database & ORM Tier (Spring Data JPA)"]
         Repositories["14 Spring Data JPA Repositories (Custom JPQL & Derived Queries)"]
         Entities["14 JPA Entities (User, StudentProfile, Application, Opportunity, etc.)"]
-        RDBMS[("PostgreSQL Production / H2 Development")]
+        RDBMS[("PostgreSQL default / optional H2 demo profile")]
     end
 
     UI --> State
@@ -168,7 +168,7 @@ erDiagram
 | | Framework | **Spring Boot 3.2.3** | Automated dependency injection, embedded Tomcat 10, starter modules. |
 | | Security | **Spring Security 6** | Method-level authorization (`@PreAuthorize`), stateless session policy. |
 | | ORM | **Spring Data JPA** | Hibernate ORM, repository abstraction, auto dialect resolution. |
-| **Database** | RDBMS | **PostgreSQL / H2** | Versioned Flyway migrations for production and seeded H2 for local development. |
+| **Database** | RDBMS | **PostgreSQL** | Flyway-managed schema for default local development and production; H2 is available only through the optional `demo` profile. |
 
 ---
 
@@ -184,8 +184,9 @@ erDiagram
 
 The platform uses **Spring Profiles** for clean environment separation:
 
-- **`dev` profile** (default): Zero-config local execution with in-memory H2 database and a development-only JWT signing key. No environment variables required.
-- **`prod` profile**: Requires all security credentials via environment variables. Application will fail to start if `APP_JWT_SECRET` or `DB_PASSWORD` are missing.
+- **`dev` profile** (default): Connects to PostgreSQL at `jdbc:postgresql://localhost:5432/setu` (override with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`) and uses a development-only JWT signing key. Create the database before starting the API; Flyway creates its schema.
+- **`prod` profile**: Connects to PostgreSQL using environment variables and requires production security credentials. The application will fail to start if required values such as `APP_JWT_SECRET`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `ADMIN_EMAIL`, or `ADMIN_PASSWORD` are missing.
+- **`demo` profile** (optional): Uses an in-memory H2 database and development seed data. Activate with `SPRING_PROFILES_ACTIVE=demo`.
 
 #### Production Environment Variables (refer to `.env.example`):
 
@@ -193,9 +194,9 @@ The platform uses **Spring Profiles** for clean environment separation:
 | :--- | :--- | :---: |
 | `SPRING_PROFILES_ACTIVE` | Set to `prod` for production | **Yes** |
 | `APP_JWT_SECRET` | HMAC-SHA256 JWT signing key (minimum 256 bits / 32 characters) | **Yes** |
-| `DB_URL` | JDBC URL for PostgreSQL production database | **Yes** |
-| `DB_USERNAME` | Database username | **Yes** |
-| `DB_PASSWORD` | Database password | **Yes** |
+| `DB_URL` | PostgreSQL JDBC URL; local default is `jdbc:postgresql://localhost:5432/setu` | Production: **Yes** |
+| `DB_USERNAME` | PostgreSQL username; local default is `postgres` | Production: **Yes** |
+| `DB_PASSWORD` | PostgreSQL password | Production: **Yes** |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Initial production administrator; password must be at least 12 characters | **Yes** |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origin allowlist | **Yes** |
 
@@ -233,7 +234,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 > Backend starts at **`http://localhost:8080`**
-> H2 In-Memory Console available at **`http://localhost:8080/h2-console`**
+> Flyway applies the PostgreSQL schema on startup. The H2 console is available only when using the optional `demo` profile.
 
 ---
 
@@ -272,7 +273,7 @@ Alumni     alumni@company.com        password     Manage Incoming Referrals, Pro
 Admin      admin@campus.edu          password     Platform Analytics, User Moderation, Audit Logs
 ```
 
-These low-strength demo accounts are loaded only by the local development seed scripts. Production uses Flyway migrations and the `ADMIN_EMAIL` / `ADMIN_PASSWORD` bootstrap variables instead.
+The demo autofill accounts are available only when the backend is started with the optional `demo` profile. Production uses Flyway migrations and the `ADMIN_EMAIL` / `ADMIN_PASSWORD` bootstrap variables instead.
 
 ---
 
@@ -335,8 +336,8 @@ SETU/
 │       │   └── exception/         # GlobalExceptionHandler & Custom Exceptions
 │       └── resources/
 │           ├── application.properties
-│           ├── schema-h2.sql      # Database DDL
-│           └── data-h2.sql        # Database Seed Data
+│           ├── schema-h2.sql      # Optional H2 demo schema
+│           └── data-h2.sql        # Optional H2 demo seed data
 └── frontend/
     ├── package.json
     ├── vite.config.js
