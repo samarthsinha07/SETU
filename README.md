@@ -7,8 +7,8 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-green.svg?style=for-the-badge&logo=springboot)](https://spring.io/projects/spring-boot)
 [![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-blue.svg?style=for-the-badge&logo=springsecurity)](https://spring.io/projects/spring-security)
 [![React](https://img.shields.io/badge/React-18.2-61dafb.svg?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.1-646cff.svg?style=for-the-badge&logo=vite)](https://vitejs.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Production-blue.svg?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.4-646cff.svg?style=for-the-badge&logo=vite)](https://vitejs.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Default%20Database-blue.svg?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg?style=for-the-badge)](LICENSE)
 
 ---
@@ -21,7 +21,7 @@
 graph TB
     subgraph PresentationTier ["Client Tier (React 18 + Vite)"]
         UI["UI Layer: Public Landing, Student Portal, Alumni Hub, Admin Console"]
-        State["State & Context: AuthContext, Role Guards, React Router v6"]
+        State["State & Context: AuthContext, Role Guards, React Router v7"]
         APIClient["API Client: Axios Interceptors (JWT Bearer Token Injection)"]
     end
 
@@ -160,9 +160,9 @@ erDiagram
 | Tier | Component | Technology Selection | Rationale / Benefits |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | Framework | **React 18.2** | Component reusability, virtual DOM performance, hook-based state management. |
-| | Build Tool | **Vite 5.1** | Sub-second HMR (Hot Module Replacement) and optimized production bundles. |
-| | Routing | **React Router v6** | Declarative nested routing with custom `ProtectedRoute` RBAC guards. |
-| | HTTP Client | **Axios 1.6** | Centralized instance with automatic Bearer JWT injection & 401 interceptors. |
+| | Build Tool | **Vite 8.4** | Fast HMR and optimized production bundles. |
+| | Routing | **React Router v7** | Declarative routes with `ProtectedRoute` role guards. |
+| | HTTP Client | **Axios 1.x** | Centralized instance with Bearer JWT injection and session handling. |
 | | Design | **Vanilla CSS3** | Maximum CSS custom property control, zero framework bloat, glassmorphism. |
 | **Backend** | Language | **Java 17 LTS** | Sealed classes, records, text blocks, strong typing, and enterprise runtime. |
 | | Framework | **Spring Boot 3.2.3** | Automated dependency injection, embedded Tomcat 10, starter modules. |
@@ -176,7 +176,7 @@ erDiagram
 
 ### 1. Prerequisites
 - **JDK 17** or higher installed (`java -version`)
-- **Node.js 18+** and **npm** installed (`npm -v`)
+- **Node.js 20.19+** (or 22.12+) and **npm** installed (`npm -v`)
 
 ---
 
@@ -226,6 +226,14 @@ The platform uses **Spring Profiles** for clean environment separation:
 
 ### 3. Launch Backend Application
 
+The default backend profile uses PostgreSQL and Flyway. Create an empty database named `setu`, then start it with your local PostgreSQL credentials. Or use Docker Compose to start PostgreSQL and the API together:
+
+```powershell
+docker compose up --build
+```
+
+For the frontend, run `npm install` and `npm run dev` in `frontend`; the Vite proxy forwards `/api` to `http://localhost:8080`.
+
 ```bash
 # Navigate to the backend directory
 cd backend
@@ -235,6 +243,8 @@ cd backend
 ```
 > Backend starts at **`http://localhost:8080`**
 > Flyway applies the PostgreSQL schema on startup. The H2 console is available only when using the optional `demo` profile.
+
+For a deployed frontend, set `VITE_API_BASE_URL` to the backend URL ending in `/api`, and configure `CORS_ALLOWED_ORIGINS` on the API to include the frontend origin. See [frontend/.env.example](frontend/.env.example).
 
 ---
 
@@ -312,6 +322,8 @@ The demo autofill accounts are available only when the backend is started with t
 ### 📊 Admin Controller (`/api/admin`)
 - `GET /api/admin/users` — List all registered users
 - `PATCH /api/admin/users/{userId}/status` — Toggle user account status (`ACTIVE` / `SUSPENDED`)
+- `GET /api/admin/companies/pending` — List companies awaiting verification
+- `PATCH /api/admin/companies/{companyId}/verify?verified=true` — Verify or unverify a company
 - `GET /api/admin/opportunities/pending` — Fetch job listings awaiting verification
 - `PATCH /api/admin/opportunities/{id}/verify` — Approve or reject pending job listings
 - `GET /api/admin/audit-logs` — Access immutable system security audit logs
@@ -336,6 +348,7 @@ SETU/
 │       │   └── exception/         # GlobalExceptionHandler & Custom Exceptions
 │       └── resources/
 │           ├── application.properties
+│           ├── db/migration/      # PostgreSQL Flyway migrations
 │           ├── schema-h2.sql      # Optional H2 demo schema
 │           └── data-h2.sql        # Optional H2 demo seed data
 └── frontend/
@@ -343,7 +356,7 @@ SETU/
     ├── vite.config.js
     └── src/
         ├── index.css              # Premium SaaS Dark Design System
-        ├── App.jsx                # React Router v6 Configuration
+        ├── App.jsx                # React Router v7 Configuration
         ├── services/api.js        # Centralized Axios Client & JWT Interceptors
         ├── context/AuthContext.jsx # Authentication State Provider
         ├── components/            # Sidebar, ProtectedRoute, UI Components

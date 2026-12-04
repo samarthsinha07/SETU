@@ -31,11 +31,17 @@ public class AdminService {
     @Autowired private AuthorizationService authorization;
 
     public List<User> getAllUsers() {
+        authorization.requireAdmin();
         return userRepository.findAll();
     }
 
+    public List<Company> getPendingCompanies() {
+        authorization.requireAdmin();
+        return companyRepository.findByIsVerified(false);
+    }
+
     @Transactional
-    public User updateUserStatus(Long userId, UserStatus status, Long adminUserId) {
+    public User updateUserStatus(Long userId, UserStatus status) {
         User actor = authorization.requireAdmin();
         if (actor.getId().equals(userId)) throw new org.springframework.security.access.AccessDeniedException("Administrators cannot change their own account status");
         User user = userRepository.findById(userId)
@@ -48,7 +54,7 @@ public class AdminService {
     }
 
     @Transactional
-    public Company verifyCompany(Long companyId, Boolean verifyStatus, Long adminUserId) {
+    public Company verifyCompany(Long companyId, Boolean verifyStatus) {
         User actor = authorization.requireAdmin();
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found: " + companyId));

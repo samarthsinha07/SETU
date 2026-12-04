@@ -180,7 +180,7 @@ export default function StudentProfile() {
           <h2 className="heading-md flex items-center gap-2"><Code size={20} /> Skills & Technical Expertise</h2>
 
           <div className="flex gap-2">
-            <input type="text" className="form-input" style={{ flex: 1 }} placeholder="Add skill e.g. React, Spring Boot, MySQL" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} />
+            <input type="text" className="form-input" style={{ flex: 1 }} placeholder="Add skill e.g. React, Spring Boot, PostgreSQL" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} />
             <select className="form-select" value={skillProficiency} onChange={(e) => setSkillProficiency(e.target.value)}>
               <option value="BEGINNER">Beginner</option>
               <option value="INTERMEDIATE">Intermediate</option>

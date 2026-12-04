@@ -39,17 +39,20 @@ public class OpportunityService {
     @Autowired private AuthorizationService authorization;
 
     public List<OpportunityDto> getAllOpportunities(OpportunityStatus status, OpportunityType type, WorkMode mode, String query, Long userId, int limit) {
-        if (authorization.currentUser().getRole().name().equals("STUDENT")) status = OpportunityStatus.PUBLISHED;
+        if (!authorization.currentUser().getRole().name().equals("ADMIN")) status = OpportunityStatus.PUBLISHED;
         if (userId != null) authorization.requireSelfOrAdmin(userId);
         List<Opportunity> opportunities = opportunityRepository.filterOpportunities(status, type, mode, query, PageRequest.of(0, Math.max(1, Math.min(limit, 100)))).getContent();
-        return opportunities.stream().map(o -> mapToDto(o, userId)).collect(Collectors.toList());
+        java.util.Set<Long> bookmarkedIds = userId == null || opportunities.isEmpty() ? java.util.Set.of()
+                : bookmarkRepository.findByUserIdAndOpportunityIdIn(userId, opportunities.stream().map(Opportunity::getId).toList())
+                        .stream().map(b -> b.getOpportunity().getId()).collect(Collectors.toSet());
+        return opportunities.stream().map(o -> mapToDto(o, bookmarkedIds.contains(o.getId()))).collect(Collectors.toList());
     }
 
     public OpportunityDto getOpportunityById(Long id, Long userId) {
         if (userId != null) authorization.requireSelfOrAdmin(userId);
         Opportunity opportunity = opportunityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found with id: " + id));
-        if (authorization.currentUser().getRole().name().equals("STUDENT") && opportunity.getStatus() != OpportunityStatus.PUBLISHED)
+        if (!authorization.currentUser().getRole().name().equals("ADMIN") && opportunity.getStatus() != OpportunityStatus.PUBLISHED)
             throw new ResourceNotFoundException("Opportunity not found with id: " + id);
         return mapToDto(opportunity, userId);
     }
@@ -100,6 +103,8 @@ public class OpportunityService {
         authorization.requireAdmin();
         Opportunity opportunity = opportunityRepository.findById(opportunityId)
                 .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found: " + opportunityId));
+        if (newStatus == OpportunityStatus.PUBLISHED && !Boolean.TRUE.equals(opportunity.getCompany().getIsVerified()))
+            throw new com.campus.hub.exception.BadRequestException("Verify the company before publishing its opportunity");
         opportunity.setStatus(newStatus);
         Opportunity saved = opportunityRepository.save(opportunity);
         return mapToDto(saved, null);
@@ -130,11 +135,15 @@ public class OpportunityService {
         List<Bookmark> bookmarks = bookmarkRepository.findByUserId(userId);
         return bookmarks.stream()
                 .filter(b -> actor.getRole().name().equals("ADMIN") || b.getOpportunity().getStatus() == OpportunityStatus.PUBLISHED)
-                .map(b -> mapToDto(b.getOpportunity(), userId))
+                .map(b -> mapToDto(b.getOpportunity(), true))
                 .collect(Collectors.toList());
     }
 
     private OpportunityDto mapToDto(Opportunity o, Long userId) {
+        return mapToDto(o, userId != null && bookmarkRepository.existsByUserIdAndOpportunityId(userId, o.getId()));
+    }
+
+    private OpportunityDto mapToDto(Opportunity o, boolean bookmarked) {
         OpportunityDto dto = new OpportunityDto();
         dto.setId(o.getId());
         dto.setCompanyId(o.getCompany().getId());
@@ -153,9 +162,7 @@ public class OpportunityService {
         dto.setCreatedByUserName(o.getCreatedBy().getFirstName() + " " + o.getCreatedBy().getLastName());
         dto.setCreatedAt(o.getCreatedAt());
 
-        if (userId != null) {
-            dto.setIsBookmarked(bookmarkRepository.existsByUserIdAndOpportunityId(userId, o.getId()));
-        }
+        dto.setIsBookmarked(bookmarked);
 
         return dto;
     }

@@ -201,6 +201,7 @@ public class StudentService {
         }).collect(Collectors.toList()));
         dto.setResumes(resumeRepository.findByUserId(profile.getUser().getId()).stream().map(r -> {
             StudentProfileDto.ResumeDto resumeDto = new StudentProfileDto.ResumeDto();
+            resumeDto.setId(r.getId());
             resumeDto.setTitle(r.getTitle());
             resumeDto.setResumeUrl(r.getFileUrl());
             resumeDto.setIsPrimary(r.getIsPrimary());

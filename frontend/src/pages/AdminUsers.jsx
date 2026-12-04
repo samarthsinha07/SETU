@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { adminAPI } from '../services/api';
 import { PageHeader, StatusBadge } from '../components/UIComponents';
 import { Users, Search, Shield, CheckCircle, Ban } from 'lucide-react';
 
 export default function AdminUsers() {
-  const { user } = useAuth();
   const [users, setUsers] = useState([]);
   const [roleFilter, setRoleFilter] = useState('');
   const [search, setSearch] = useState('');
@@ -29,7 +27,7 @@ export default function AdminUsers() {
   const handleToggleStatus = async (targetUser) => {
     const nextStatus = targetUser.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
     try {
-      await adminAPI.updateUserStatus(targetUser.id, nextStatus, user.id);
+      await adminAPI.updateUserStatus(targetUser.id, nextStatus);
       fetchUsers();
     } catch (err) {
       alert('Failed to update user status.');

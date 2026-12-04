@@ -33,21 +33,24 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Users fetched", users));
     }
 
+    @GetMapping("/companies/pending")
+    public ResponseEntity<ApiResponse<List<Company>>> getPendingCompanies() {
+        return ResponseEntity.ok(ApiResponse.success("Pending companies fetched", adminService.getPendingCompanies()));
+    }
+
     @PatchMapping("/users/{userId}/status")
     public ResponseEntity<ApiResponse<User>> updateUserStatus(
             @PathVariable Long userId,
-            @RequestParam UserStatus status,
-            @RequestParam Long adminId) {
-        User user = adminService.updateUserStatus(userId, status, adminId);
+            @RequestParam UserStatus status) {
+        User user = adminService.updateUserStatus(userId, status);
         return ResponseEntity.ok(ApiResponse.success("User status updated", user));
     }
 
     @PatchMapping("/companies/{companyId}/verify")
     public ResponseEntity<ApiResponse<Company>> verifyCompany(
             @PathVariable Long companyId,
-            @RequestParam Boolean verified,
-            @RequestParam Long adminId) {
-        Company company = adminService.verifyCompany(companyId, verified, adminId);
+            @RequestParam Boolean verified) {
+        Company company = adminService.verifyCompany(companyId, verified);
         return ResponseEntity.ok(ApiResponse.success("Company verification updated", company));
     }
 

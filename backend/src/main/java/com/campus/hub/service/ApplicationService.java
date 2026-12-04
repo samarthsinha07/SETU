@@ -115,7 +115,7 @@ public class ApplicationService {
     }
 
     @Transactional
-    public ApplicationDto updateApplicationStatus(Long applicationId, ApplicationStatus newStatus, String notes, Long ignoredActorId) {
+    public ApplicationDto updateApplicationStatus(Long applicationId, ApplicationStatus newStatus, String notes) {
         Application app = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found: " + applicationId));
 

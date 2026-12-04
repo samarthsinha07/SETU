@@ -82,6 +82,7 @@ CREATE TABLE alumni_profiles (
     current_company VARCHAR(100) NOT NULL,
     designation VARCHAR(100) NOT NULL,
     total_experience_years INT NOT NULL DEFAULT 0,
+      graduation_year INT,
     linkedin_url VARCHAR(255),
     bio TEXT,
     referral_slots_available INT NOT NULL DEFAULT 5,

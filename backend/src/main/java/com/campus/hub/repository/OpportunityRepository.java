@@ -16,6 +16,7 @@ import java.util.List;
 @Repository
 public interface OpportunityRepository extends JpaRepository<Opportunity, Long> {
     List<Opportunity> findByStatus(OpportunityStatus status);
+    Long countByStatus(OpportunityStatus status);
 
     @Query("SELECT o FROM Opportunity o WHERE " +
            "(:status IS NULL OR o.status = :status) AND " +

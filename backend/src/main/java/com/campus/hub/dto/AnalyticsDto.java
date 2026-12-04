@@ -18,6 +18,11 @@ public class AnalyticsDto {
     private Long totalOpportunities;
     private Long pendingVerifications;
     private Map<String, Long> skillDistribution;
+    private Long referralsRequested = 0L;
+    private Long referralsGranted = 0L;
+    private Long pendingCompanyVerifications = 0L;
+    private Long totalPlacements = 0L;
+    private Long activeOpportunities = 0L;
 
     public AnalyticsDto() {}
 
@@ -53,4 +58,19 @@ public class AnalyticsDto {
 
     public Map<String, Long> getSkillDistribution() { return skillDistribution; }
     public void setSkillDistribution(Map<String, Long> skillDistribution) { this.skillDistribution = skillDistribution; }
+
+    // Compatibility names used by the supplied React dashboards.
+    public Double getApplicationSuccessRate() { return successRatePct; }
+    public Map<String, Long> getStageBreakdown() { return statusBreakdown; }
+    public Long getPendingOpportunityVerifications() { return pendingVerifications; }
+    public Long getReferralsRequested() { return referralsRequested; }
+    public void setReferralsRequested(Long referralsRequested) { this.referralsRequested = referralsRequested; }
+    public Long getReferralsGranted() { return referralsGranted; }
+    public void setReferralsGranted(Long referralsGranted) { this.referralsGranted = referralsGranted; }
+    public Long getPendingCompanyVerifications() { return pendingCompanyVerifications; }
+    public void setPendingCompanyVerifications(Long value) { this.pendingCompanyVerifications = value; }
+    public Long getTotalPlacements() { return totalPlacements; }
+    public void setTotalPlacements(Long totalPlacements) { this.totalPlacements = totalPlacements; }
+    public Long getActiveOpportunities() { return activeOpportunities; }
+    public void setActiveOpportunities(Long activeOpportunities) { this.activeOpportunities = activeOpportunities; }
 }

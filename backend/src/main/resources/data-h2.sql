@@ -34,9 +34,9 @@ INSERT INTO student_profiles (user_id, major, graduation_year, gpa, bio, github_
 (4, 'Information Technology', 2025, 3.60, 'Passionate software developer interested in backend systems, database normalization, and REST APIs.', 'https://github.com/rohangupta', 'https://linkedin.com/in/rohangupta', 'https://rohangupta.io', 'https://campus-hub.s3.amazonaws.com/resumes/rohan_resume.pdf', 70);
 
 -- ALUMNI PROFILES
-INSERT INTO alumni_profiles (user_id, company_id, current_company, designation, total_experience_years, linkedin_url, bio, referral_slots_available, is_accepting_referrals) VALUES
-(3, 1, 'EY GDS', 'Senior Software Engineer', 4, 'https://linkedin.com/in/priya-verma-ey', 'Class of 2022. Building enterprise Java microservices at EY GDS. Happy to mentor and refer driven campus candidates.', 4, TRUE),
-(5, 1, 'EY GDS', 'Tech Lead / Staff Architect', 7, 'https://linkedin.com/in/vikram-aditya-ey', 'Alumni Batch 2019. Leading cloud architecture & full stack solutions at EY GDS.', 2, TRUE);
+INSERT INTO alumni_profiles (user_id, company_id, current_company, designation, total_experience_years, graduation_year, linkedin_url, bio, referral_slots_available, is_accepting_referrals) VALUES
+(3, 1, 'EY GDS', 'Senior Software Engineer', 4, 2022, 'https://linkedin.com/in/priya-verma-ey', 'Class of 2022. Building enterprise Java microservices at EY GDS. Happy to mentor and refer driven campus candidates.', 4, TRUE),
+(5, 1, 'EY GDS', 'Tech Lead / Staff Architect', 7, 2019, 'https://linkedin.com/in/vikram-aditya-ey', 'Alumni Batch 2019. Leading cloud architecture & full stack solutions at EY GDS.', 2, TRUE);
 
 -- SKILLS
 INSERT INTO skills (id, name, category) VALUES
@@ -45,7 +45,7 @@ INSERT INTO skills (id, name, category) VALUES
 (3, 'Spring Security', 'Backend'),
 (4, 'React 18', 'Frontend'),
 (5, 'TypeScript', 'Frontend'),
-(6, 'MySQL', 'Database'),
+(6, 'PostgreSQL', 'Database'),
 (7, 'Microservices', 'Architecture'),
 (8, 'Docker', 'DevOps');
 
@@ -75,7 +75,7 @@ INSERT INTO opportunities (id, company_id, title, description, opportunity_type,
 
 -- APPLICATIONS
 INSERT INTO applications (id, student_id, opportunity_id, resume_id, cover_letter, current_status) VALUES
-(1, 2, 1, 1, 'Enthusiastic about joining EY GDS tech consulting. Strong expertise in Java 17, Spring Boot, MySQL, and React frontend architecture.', 'OA'),
+(1, 2, 1, 1, 'Enthusiastic about joining EY GDS tech consulting. Strong expertise in Java 17, Spring Boot, PostgreSQL, and React frontend architecture.', 'OA'),
 (2, 2, 3, 1, 'Deep interest in distributed search and web engines.', 'SCREENING');
 
 -- APPLICATION STATUS HISTORY
@@ -107,3 +107,18 @@ INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, details, ip
 (1, 1, 'VERIFY_COMPANY', 'COMPANY', 1, 'Verified EY GDS company profile', '127.0.0.1'),
 (2, 1, 'PUBLISH_OPPORTUNITY', 'OPPORTUNITY', 1, 'Approved and published job listing #1 (EY GDS Java Developer)', '127.0.0.1'),
 (3, 2, 'SUBMIT_APPLICATION', 'APPLICATION', 1, 'Applied for opportunity #1', '127.0.0.1');
+
+-- Advance identity sequences past explicitly seeded IDs for safe demo writes.
+ALTER TABLE roles ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE users ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE companies ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE skills ALTER COLUMN id RESTART WITH 9;
+ALTER TABLE user_skills ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE resumes ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE opportunities ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE applications ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE application_status_history ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE referral_requests ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE bookmarks ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE notifications ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE audit_logs ALTER COLUMN id RESTART WITH 4;

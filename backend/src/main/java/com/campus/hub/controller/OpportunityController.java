@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -43,7 +44,7 @@ public class OpportunityController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('ALUMNI')")
     public ResponseEntity<ApiResponse<OpportunityDto>> createOpportunity(
-            @RequestBody OpportunityDto dto,
+            @Valid @RequestBody OpportunityDto dto,
             @RequestParam Long userId) {
         OpportunityDto created = opportunityService.createOpportunity(dto, userId);
         return ResponseEntity.ok(ApiResponse.success("Opportunity posted successfully", created));

@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     Optional<Company> findByName(String name);
     List<Company> findByIsVerified(Boolean isVerified);
+    Long countByIsVerifiedFalse();
 }
