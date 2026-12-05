@@ -28,6 +28,9 @@ public class AlumniProfile {
     @Column(name = "total_experience_years", nullable = false)
     private Integer totalExperienceYears = 0;
 
+    @Column(name = "graduation_year")
+    private Integer graduationYear;
+
     @Column(name = "linkedin_url", length = 255)
     private String linkedinUrl;
 
@@ -65,6 +68,9 @@ public class AlumniProfile {
 
     public Integer getTotalExperienceYears() { return totalExperienceYears; }
     public void setTotalExperienceYears(Integer totalExperienceYears) { this.totalExperienceYears = totalExperienceYears; }
+
+    public Integer getGraduationYear() { return graduationYear; }
+    public void setGraduationYear(Integer graduationYear) { this.graduationYear = graduationYear; }
 
     public String getLinkedinUrl() { return linkedinUrl; }
     public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }

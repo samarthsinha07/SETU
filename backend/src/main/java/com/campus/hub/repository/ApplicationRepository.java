@@ -15,4 +15,5 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     Optional<Application> findByStudentIdAndOpportunityId(Long studentId, Long opportunityId);
     Long countByStudentIdAndCurrentStatus(Long studentId, ApplicationStatus status);
     Long countByStudentId(Long studentId);
+    Long countByCurrentStatus(ApplicationStatus status);
 }

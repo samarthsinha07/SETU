@@ -10,5 +10,6 @@ import java.util.Optional;
 @Repository
 public interface ResumeRepository extends JpaRepository<Resume, Long> {
     List<Resume> findByUserId(Long userId);
+    void deleteByUserId(Long userId);
     Optional<Resume> findByUserIdAndIsPrimaryTrue(Long userId);
 }

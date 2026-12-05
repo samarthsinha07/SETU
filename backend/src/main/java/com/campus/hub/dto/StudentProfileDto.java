@@ -21,6 +21,8 @@ public class StudentProfileDto {
     private String resumeUrl;
     private Integer profileCompletionPct;
     private List<String> skills;
+    private List<UserSkillDto> userSkills;
+    private List<ResumeDto> resumes;
 
     public StudentProfileDto() {}
 
@@ -74,4 +76,33 @@ public class StudentProfileDto {
 
     public List<String> getSkills() { return skills; }
     public void setSkills(List<String> skills) { this.skills = skills; }
+
+    public List<UserSkillDto> getUserSkills() { return userSkills; }
+    public void setUserSkills(List<UserSkillDto> userSkills) { this.userSkills = userSkills; }
+    public List<ResumeDto> getResumes() { return resumes; }
+    public void setResumes(List<ResumeDto> resumes) { this.resumes = resumes; }
+
+    public static class UserSkillDto {
+        private String skillName;
+        private String proficiency;
+        public String getSkillName() { return skillName; }
+        public void setSkillName(String skillName) { this.skillName = skillName; }
+        public String getProficiency() { return proficiency; }
+        public void setProficiency(String proficiency) { this.proficiency = proficiency; }
+    }
+
+    public static class ResumeDto {
+        private Long id;
+        private String title;
+        private String resumeUrl;
+        private Boolean isPrimary;
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
+        public String getResumeUrl() { return resumeUrl; }
+        public void setResumeUrl(String resumeUrl) { this.resumeUrl = resumeUrl; }
+        public Boolean getIsPrimary() { return isPrimary; }
+        public void setIsPrimary(Boolean isPrimary) { this.isPrimary = isPrimary; }
+    }
 }

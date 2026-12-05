@@ -47,11 +47,12 @@ public class AuthService {
     private JwtUtils jwtUtils;
 
     public AuthResponse login(AuthRequest request) {
+        String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(email, request.getPassword())
         );
 
-        User user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BadRequestException("User not found"));
 
         if (user.getStatus() == UserStatus.SUSPENDED) {
@@ -73,12 +74,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        com.campus.hub.security.RegistrationPolicy.validateSelfRegistrationRole(request.getRole());
+        String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        if (userRepository.existsByEmail(email)) {
             throw new BadRequestException("Email address is already registered");
         }
 
         User user = new User();
-        user.setEmail(request.getEmail());
+        user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());

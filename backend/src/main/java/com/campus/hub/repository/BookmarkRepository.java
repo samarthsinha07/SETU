@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface BookmarkRepository extends JpaRepository<Bookmark, Long> {
     List<Bookmark> findByUserId(Long userId);
+    List<Bookmark> findByUserIdAndOpportunityIdIn(Long userId, List<Long> opportunityIds);
     Optional<Bookmark> findByUserIdAndOpportunityId(Long userId, Long opportunityId);
     Boolean existsByUserIdAndOpportunityId(Long userId, Long opportunityId);
     void deleteByUserIdAndOpportunityId(Long userId, Long opportunityId);

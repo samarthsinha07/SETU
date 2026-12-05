@@ -49,9 +49,8 @@ public class ApplicationController {
     public ResponseEntity<ApiResponse<ApplicationDto>> updateStatus(
             @PathVariable Long id,
             @RequestParam ApplicationStatus status,
-            @RequestParam(required = false) String notes,
-            @RequestParam Long adminOrRecruiterUserId) {
-        ApplicationDto app = applicationService.updateApplicationStatus(id, status, notes, adminOrRecruiterUserId);
+            @RequestParam(required = false) String notes) {
+        ApplicationDto app = applicationService.updateApplicationStatus(id, status, notes);
         return ResponseEntity.ok(ApiResponse.success("Application status updated", app));
     }
 }

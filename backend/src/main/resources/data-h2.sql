@@ -6,14 +6,13 @@ INSERT INTO roles (id, name, description) VALUES
 (2, 'ROLE_ALUMNI', 'Alumni referrer at partner companies'),
 (3, 'ROLE_ADMIN', 'Platform Administrator');
 
--- USERS (Passwords are BCrypt hashed for "Password123!")
--- Raw BCrypt hash for "Password123!": $2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i
+-- Development-only demo accounts (password: password; do not load in production).
 INSERT INTO users (id, email, password_hash, first_name, last_name, role, status, avatar_url, phone) VALUES
-(1, 'admin@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'System', 'Admin', 'ADMIN', 'ACTIVE', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80', '+1-555-0100'),
-(2, 'student@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Aarav', 'Sharma', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80', '+1-555-0101'),
-(3, 'alumni@company.com', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Priya', 'Verma', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80', '+1-555-0102'),
-(4, 'rohan.student@campus.edu', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Rohan', 'Gupta', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80', '+1-555-0103'),
-(5, 'vikram.alumni@ey.com', '$2a$10$e8wFp1O.vN1w6GZ8yO3Zue7wV6C6rX7yW8z9A0b1C2d3E4f5G6h7i', 'Vikram', 'Aditya', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80', '+1-555-0104');
+(1, 'admin@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'System', 'Admin', 'ADMIN', 'ACTIVE', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80', '+1-555-0100'),
+(2, 'student@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Aarav', 'Sharma', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80', '+1-555-0101'),
+(3, 'alumni@company.com', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Priya', 'Verma', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80', '+1-555-0102'),
+(4, 'rohan.student@campus.edu', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Rohan', 'Gupta', 'STUDENT', 'ACTIVE', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80', '+1-555-0103'),
+(5, 'vikram.alumni@ey.com', '$2a$10$JEA84WV8CEB1iK/rDmB6.uH715Fihtdlc7QUcBRe8AEwML9W3pqa2', 'Vikram', 'Aditya', 'ALUMNI', 'ACTIVE', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80', '+1-555-0104');
 
 INSERT INTO user_roles (user_id, role_id) VALUES
 (1, 3),
@@ -35,9 +34,9 @@ INSERT INTO student_profiles (user_id, major, graduation_year, gpa, bio, github_
 (4, 'Information Technology', 2025, 3.60, 'Passionate software developer interested in backend systems, database normalization, and REST APIs.', 'https://github.com/rohangupta', 'https://linkedin.com/in/rohangupta', 'https://rohangupta.io', 'https://campus-hub.s3.amazonaws.com/resumes/rohan_resume.pdf', 70);
 
 -- ALUMNI PROFILES
-INSERT INTO alumni_profiles (user_id, company_id, current_company, designation, total_experience_years, linkedin_url, bio, referral_slots_available, is_accepting_referrals) VALUES
-(3, 1, 'EY GDS', 'Senior Software Engineer', 4, 'https://linkedin.com/in/priya-verma-ey', 'Class of 2022. Building enterprise Java microservices at EY GDS. Happy to mentor and refer driven campus candidates.', 4, TRUE),
-(5, 1, 'EY GDS', 'Tech Lead / Staff Architect', 7, 'https://linkedin.com/in/vikram-aditya-ey', 'Alumni Batch 2019. Leading cloud architecture & full stack solutions at EY GDS.', 2, TRUE);
+INSERT INTO alumni_profiles (user_id, company_id, current_company, designation, total_experience_years, graduation_year, linkedin_url, bio, referral_slots_available, is_accepting_referrals) VALUES
+(3, 1, 'EY GDS', 'Senior Software Engineer', 4, 2022, 'https://linkedin.com/in/priya-verma-ey', 'Class of 2022. Building enterprise Java microservices at EY GDS. Happy to mentor and refer driven campus candidates.', 4, TRUE),
+(5, 1, 'EY GDS', 'Tech Lead / Staff Architect', 7, 2019, 'https://linkedin.com/in/vikram-aditya-ey', 'Alumni Batch 2019. Leading cloud architecture & full stack solutions at EY GDS.', 2, TRUE);
 
 -- SKILLS
 INSERT INTO skills (id, name, category) VALUES
@@ -46,7 +45,7 @@ INSERT INTO skills (id, name, category) VALUES
 (3, 'Spring Security', 'Backend'),
 (4, 'React 18', 'Frontend'),
 (5, 'TypeScript', 'Frontend'),
-(6, 'MySQL', 'Database'),
+(6, 'PostgreSQL', 'Database'),
 (7, 'Microservices', 'Architecture'),
 (8, 'Docker', 'DevOps');
 
@@ -69,14 +68,14 @@ INSERT INTO resumes (id, user_id, title, file_url, is_primary) VALUES
 
 -- OPPORTUNITIES
 INSERT INTO opportunities (id, company_id, title, description, opportunity_type, location, work_mode, experience_level, salary_range, deadline, status, created_by_user_id) VALUES
-(1, 1, 'Associate Consultant - Full Stack Java Developer', 'We are looking for high-performing graduates skilled in Java 17, Spring Boot, microservices, and React 18 to join our Technology Consulting division at EY GDS.', 'FULL_TIME', 'Bengaluru / Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹8,50,000 - ₹12,00,000 LPA', '2026-09-30', 'PUBLISHED', 1),
-(2, 1, 'Cybersecurity & Cloud Systems Analyst', 'Opportunity to work on enterprise cloud security, IAM, JWT, Spring Security, and AWS infrastructure.', 'FULL_TIME', 'Gurugram', 'REMOTE', 'ENTRY_LEVEL', '₹9,00,000 - ₹11,50,000 LPA', '2026-10-15', 'PUBLISHED', 1),
-(3, 2, 'Software Engineering Intern - Summer 2026', 'Work alongside world-class engineers on scalable distributed systems, search index optimization, and Web frontend apps.', 'INTERNSHIP', 'Bengaluru', 'ON_SITE', 'INTERN', '₹80,000 / month', '2026-08-31', 'PUBLISHED', 1),
-(4, 3, 'Graduate Engineer Trainee (GET)', 'Entry-level software development position working on Microsoft Azure enterprise cloud solutions.', 'FULL_TIME', 'Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹14,00,000 - ₹18,00,000 LPA', '2026-09-15', 'PENDING_VERIFICATION', 1);
+(1, 1, 'Associate Consultant - Full Stack Java Developer', 'We are looking for high-performing graduates skilled in Java 17, Spring Boot, microservices, and React 18 to join our Technology Consulting division at EY GDS.', 'FULL_TIME', 'Bengaluru / Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹8,50,000 - ₹12,00,000 LPA', '2027-09-30', 'PUBLISHED', 1),
+(2, 1, 'Cybersecurity & Cloud Systems Analyst', 'Opportunity to work on enterprise cloud security, IAM, JWT, Spring Security, and AWS infrastructure.', 'FULL_TIME', 'Gurugram', 'REMOTE', 'ENTRY_LEVEL', '₹9,00,000 - ₹11,50,000 LPA', '2027-10-15', 'PUBLISHED', 1),
+(3, 2, 'Software Engineering Intern - Summer 2027', 'Work alongside world-class engineers on scalable distributed systems, search index optimization, and Web frontend apps.', 'INTERNSHIP', 'Bengaluru', 'ON_SITE', 'INTERN', '₹80,000 / month', '2027-08-31', 'PUBLISHED', 1),
+(4, 3, 'Graduate Engineer Trainee (GET)', 'Entry-level software development position working on Microsoft Azure enterprise cloud solutions.', 'FULL_TIME', 'Hyderabad', 'HYBRID', 'ENTRY_LEVEL', '₹14,00,000 - ₹18,00,000 LPA', '2027-09-15', 'PENDING_VERIFICATION', 1);
 
 -- APPLICATIONS
 INSERT INTO applications (id, student_id, opportunity_id, resume_id, cover_letter, current_status) VALUES
-(1, 2, 1, 1, 'Enthusiastic about joining EY GDS tech consulting. Strong expertise in Java 17, Spring Boot, MySQL, and React frontend architecture.', 'OA'),
+(1, 2, 1, 1, 'Enthusiastic about joining EY GDS tech consulting. Strong expertise in Java 17, Spring Boot, PostgreSQL, and React frontend architecture.', 'OA'),
 (2, 2, 3, 1, 'Deep interest in distributed search and web engines.', 'SCREENING');
 
 -- APPLICATION STATUS HISTORY
@@ -108,3 +107,18 @@ INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id, details, ip
 (1, 1, 'VERIFY_COMPANY', 'COMPANY', 1, 'Verified EY GDS company profile', '127.0.0.1'),
 (2, 1, 'PUBLISH_OPPORTUNITY', 'OPPORTUNITY', 1, 'Approved and published job listing #1 (EY GDS Java Developer)', '127.0.0.1'),
 (3, 2, 'SUBMIT_APPLICATION', 'APPLICATION', 1, 'Applied for opportunity #1', '127.0.0.1');
+
+-- Advance identity sequences past explicitly seeded IDs for safe demo writes.
+ALTER TABLE roles ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE users ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE companies ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE skills ALTER COLUMN id RESTART WITH 9;
+ALTER TABLE user_skills ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE resumes ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE opportunities ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE applications ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE application_status_history ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE referral_requests ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE bookmarks ALTER COLUMN id RESTART WITH 3;
+ALTER TABLE notifications ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE audit_logs ALTER COLUMN id RESTART WITH 4;

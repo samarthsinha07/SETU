@@ -13,25 +13,30 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters long")
+    @Size(min = 8, message = "Password must be at least 8 characters long")
     private String password;
 
     @NotBlank(message = "First name is required")
+    @Size(max = 50, message = "First name must be at most 50 characters")
     private String firstName;
 
     @NotBlank(message = "Last name is required")
+    @Size(max = 50, message = "Last name must be at most 50 characters")
     private String lastName;
 
     @NotNull(message = "Role is required (STUDENT, ALUMNI, ADMIN)")
     private UserRole role;
 
+    @Size(max = 20, message = "Phone must be at most 20 characters")
     private String phone;
     private String avatarUrl;
 
     // Optional profile fields for student/alumni upon registration
     private String major;
     private Integer graduationYear;
+    @Size(max = 100, message = "Company name must be at most 100 characters")
     private String companyName;
+    @Size(max = 100, message = "Designation must be at most 100 characters")
     private String designation;
 
     public RegisterRequest() {}

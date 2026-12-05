@@ -14,6 +14,7 @@ public class AlumniProfileDto {
     private String companyLogoUrl;
     private String designation;
     private Integer totalExperienceYears;
+    private Integer graduationYear;
     private String linkedinUrl;
     private String bio;
     private Integer referralSlotsAvailable;
@@ -54,6 +55,9 @@ public class AlumniProfileDto {
 
     public Integer getTotalExperienceYears() { return totalExperienceYears; }
     public void setTotalExperienceYears(Integer totalExperienceYears) { this.totalExperienceYears = totalExperienceYears; }
+
+    public Integer getGraduationYear() { return graduationYear; }
+    public void setGraduationYear(Integer graduationYear) { this.graduationYear = graduationYear; }
 
     public String getLinkedinUrl() { return linkedinUrl; }
     public void setLinkedinUrl(String linkedinUrl) { this.linkedinUrl = linkedinUrl; }

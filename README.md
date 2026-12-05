@@ -1,299 +1,222 @@
-# 🎓 SETU - Campus Opportunity & Referral Hub
+# SETU — Campus Opportunity & Referral Hub
 
-> A high-performance, portfolio-grade system bridging Students, Alumni Referrers, Corporate Recruiters, and Administrators for campus placements, referral marketplaces, and recruitment analytics.
+SETU helps students discover campus and early-career opportunities, track applications, and request referrals from alumni. Alumni can manage referral requests and create opportunities for review, while administrators oversee users, companies, listings, and platform activity.
 
-[![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-green?style=for-the-badge&logo=springboot)](https://spring.io/projects/spring-boot)
-[![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-blue?style=for-the-badge&logo=springsecurity)](https://spring.io/projects/spring-security)
+<p align="center">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white">
+  <img alt="Spring Boot 3.2" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=222">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+</p>
 
----
+## Features
 
-## 🏛️ System Architecture & Engineering Blueprint
+### Students
 
-### 1. Multi-Tier Layered Architecture
+- Create and update an academic profile, manage skills and resume links.
+- Browse, search, and filter published opportunities; save bookmarks.
+- Apply to an opportunity and follow application status history.
+- Find alumni and send referral requests.
+- Review notifications and student analytics.
+
+### Alumni
+
+- Maintain a professional profile, experience, skills, and referral availability.
+- Browse the alumni directory and manage incoming referral requests.
+- Create opportunities for administrator review.
+- Review referral history and notifications.
+
+### Administrators
+
+- Review companies and opportunities before publication.
+- View registered users and suspend or reactivate accounts.
+- View platform analytics and audit logs.
+
+## Architecture
 
 ```mermaid
-graph TB
-    subgraph PresentationTier ["Client Tier (React 18 + Vite)"]
-        UI["UI Layer: Public Landing, Student Portal, Alumni Hub, Admin Console"]
-        State["State & Context: AuthContext, Role Guards, React Router v6"]
-        APIClient["API Client: Axios Interceptors (JWT Bearer Token Injection)"]
-    end
-
-    subgraph SecurityTier ["Security & Gateway Layer (Spring Security)"]
-        Cors["CorsFilter & HeaderWriterFilter"]
-        JwtFilter["JwtAuthFilter (Header Extraction & Claims Validation)"]
-        AuthProvider["UserDetailsService (UserDetails Extraction)"]
-        SecurityConfig["SecurityConfig (RBAC & Method-Level PreAuthorize)"]
-    end
-
-    subgraph ApplicationTier ["Business Logic Tier (Spring Boot Services)"]
-        Controller["REST Controllers (AuthController, Student, Alumni, Opportunity, Application, Admin)"]
-        Services["Services (AuthService, StudentService, ApplicationService, ReferralService, AdminService)"]
-        DTOs["DTO Mappings (RegisterRequest, OpportunityDto, ApplicationDto, AnalyticsDto)"]
-        Events["Notification & Audit Logging Engine"]
-    end
-
-    subgraph PersistenceTier ["Database & ORM Tier (Spring Data JPA)"]
-        Repositories["14 Spring Data JPA Repositories (Custom JPQL & Derived Queries)"]
-        Entities["14 JPA Entities (User, StudentProfile, Application, Opportunity, etc.)"]
-        RDBMS[("MySQL 8.0 / H2 Engine (3NF Normalized, Strict FK/PK Constraints)")]
-    end
-
-    UI --> State
-    State --> APIClient
-    APIClient -->|HTTPS REST APIs| Cors
-    Cors --> JwtFilter
-    JwtFilter --> AuthProvider
-    AuthProvider --> SecurityConfig
-    SecurityConfig --> Controller
-    Controller --> Services
-    Services --> DTOs
-    Services --> Events
-    Services --> Repositories
-    Repositories --> Entities
-    Entities --> RDBMS
+flowchart LR
+    Browser[React + Vite frontend] -->|REST + JWT| API[Spring Boot API]
+    API --> Security[Spring Security]
+    Security --> Services[Application services]
+    Services --> JPA[Spring Data JPA]
+    JPA --> PG[(PostgreSQL)]
+    PG <-->|Schema migrations| Flyway[Flyway]
+    API --> H2[H2 demo profile only]
 ```
 
----
-
-### 2. Application Lifecycle State Machine (Kanban Progression)
-
-The application lifecycle follows a strict state machine pattern with automatic historical audit logging on every stage transition:
+### Application lifecycle
 
 ```mermaid
 stateDiagram-v2
-    [*] --> APPLIED : Student submits application + attaches resume
-    APPLIED --> SCREENING : Recruiter / Admin initiates resume screening
-    SCREENING --> OA : Shortlisted for Online Technical Assessment
-    OA --> TECH_INTERVIEW : Clears OA, invited for Tech Interview round
-    TECH_INTERVIEW --> HR_INTERVIEW : Clears Tech Interview, invited for HR round
-    HR_INTERVIEW --> SELECTED : Offered role (Placement Successful)
-    
-    APPLIED --> REJECTED : Application declined
-    SCREENING --> REJECTED : Screened out
-    OA --> REJECTED : Assessment failed
-    TECH_INTERVIEW --> REJECTED : Tech round unsuccessful
-    HR_INTERVIEW --> REJECTED : HR round unsuccessful
-    
+    [*] --> APPLIED
+    APPLIED --> SCREENING
+    APPLIED --> REJECTED
+    SCREENING --> OA
+    SCREENING --> REJECTED
+    OA --> TECH_INTERVIEW
+    OA --> REJECTED
+    TECH_INTERVIEW --> HR_INTERVIEW
+    TECH_INTERVIEW --> REJECTED
+    HR_INTERVIEW --> SELECTED
+    HR_INTERVIEW --> REJECTED
     SELECTED --> [*]
     REJECTED --> [*]
 ```
 
----
-
-### 3. Alumni Referral Matching Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Student as Student
-    participant Portal as React Frontend
-    participant Gateway as Spring Security Gateway
-    participant RefService as ReferralService
-    participant NotifService as NotificationService
-    actor Alumni as Alumni Referrer
-
-    Student->>Portal: Search alumni by Target Company & Skills
-    Portal->>Gateway: GET /api/alumni/directory?company=Google
-    Gateway-->>Portal: List of verified alumni
-    Student->>Portal: Submit referral request with target job ID & message
-    Portal->>Gateway: POST /api/referrals (Student ID, Alumni ID, Opp ID, Note)
-    Gateway->>RefService: Process request & persist entity
-    RefService->>NotifService: Trigger real-time notification to Alumni
-    NotifService-->>Alumni: In-App Alert: "New Referral Request Received"
-    Alumni->>Portal: Review request & student resume
-    Alumni->>Gateway: PATCH /api/referrals/{id}/status (Status = REFERRED, Feedback)
-    Gateway->>RefService: Update referral status & record feedback
-    RefService->>NotifService: Trigger status update notification
-    NotifService-->>Student: Alert: "Your Referral Request was ACCEPTED!"
-```
-
----
-
-### 4. Database Entity-Relationship Diagram (ERD)
+### Data model
 
 ```mermaid
 erDiagram
-    users ||--o| student_profiles : "1:1"
-    users ||--o| alumni_profiles : "1:1"
-    companies ||--o{ alumni_profiles : "1:N"
-    companies ||--o{ opportunities : "1:N"
-    users ||--o{ opportunities : "creates (Recruiter/Admin)"
-    users ||--o{ resumes : "1:N"
-    users ||--o{ applications : "student applies"
-    opportunities ||--o{ applications : "has applications"
-    applications ||--o{ application_status_history : "tracks transitions"
-    users ||--o{ referral_requests : "student requests"
-    users ||--o{ referral_requests : "alumni receives"
-    opportunities ||--o{ referral_requests : "optional target"
-    users ||--o{ bookmarks : "saves"
-    opportunities ||--o{ bookmarks : "bookmarked in"
-    users ||--o{ user_skills : "has"
-    skills ||--o{ user_skills : "assigned to"
-    users ||--o{ notifications : "receives"
-    users ||--o{ audit_logs : "actor"
+    users ||--o| student_profiles : profile
+    users ||--o| alumni_profiles : profile
+    companies o|--o{ alumni_profiles : employs
+    users ||--o{ resumes : owns
+    users ||--o{ user_skills : has
+    skills ||--o{ user_skills : assigned
+    companies ||--o{ opportunities : lists
+    users ||--o{ opportunities : creates
+    users ||--o{ applications : submits
+    opportunities ||--o{ applications : receives
+    applications ||--o{ application_status_history : tracks
+    users ||--o{ referral_requests : requests_or_receives
+    opportunities o|--o{ referral_requests : targets
+    users ||--o{ bookmarks : saves
+    opportunities ||--o{ bookmarks : saved_as
+    users ||--o{ notifications : receives
+    users o|--o{ audit_logs : performs
 ```
 
----
+## Technology
 
-## 🔥 Comprehensive Feature Matrix
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 18, React Router 7, Vite 8, Axios, CSS |
+| Backend | Java 17, Spring Boot 3.2, Spring Web, Spring Security, Spring Data JPA, Bean Validation |
+| Authentication | JWT and BCrypt password hashing |
+| Database | PostgreSQL for local development and production; optional in-memory H2 demo profile |
+| Schema management | Flyway migrations for PostgreSQL |
+| Deployment | Docker image for the API; Render Blueprint configuration is included |
 
-| Feature Module | Capabilities & Technical Highlights |
-| :--- | :--- |
-| **Authentication & RBAC** | Stateless JWT authentication, BCrypt password hashing, pre-configured roles (`ROLE_STUDENT`, `ROLE_ALUMNI`, `ROLE_ADMIN`), auto token persistence in `localStorage`. |
-| **Student Portal** | Profile completeness meter, skill proficiency tagging, multi-resume link management, job explorer with multi-param search/filtering, interactive Kanban tracker with stage timeline. |
-| **Alumni Referral Hub** | Directory of verified alumni searchable by target company, status update workflow (`ACCEPTED`, `REFERRED`, `INFO_NEEDED`, `DECLINED`), advice notes. |
-| **Admin Console** | System-wide analytics (total placements, application conversion rates), user account activation/suspension, job verification queue, system audit trail. |
-| **Notification Engine** | Real-time notifications for application status shifts, referral acceptances, and verification approvals with unread count tracking. |
-| **SaaS UI/UX Design System** | Modern dark glassmorphism theme, curated HSL color palette, typography hierarchy (Inter & JetBrains Mono), smooth CSS micro-animations, mobile responsive layouts. |
+## Repository layout
 
----
-
-## 🛠️ Technology Stack Breakdown
-
-| Tier | Component | Technology Selection | Rationale / Benefits |
-| :--- | :--- | :--- | :--- |
-| **Frontend** | Framework | **React 18.2** | Component reusability, virtual DOM performance, hook-based state management. |
-| | Build Tool | **Vite 5.1** | Sub-second HMR (Hot Module Replacement) and optimized production bundles. |
-| | Routing | **React Router v6** | Declarative nested routing with custom `ProtectedRoute` RBAC guards. |
-| | HTTP Client | **Axios 1.6** | Centralized instance with automatic Bearer JWT injection & 401 interceptors. |
-| | Design | **Vanilla CSS3** | Maximum CSS custom property control, zero framework bloat, glassmorphism. |
-| **Backend** | Language | **Java 17 LTS** | Sealed classes, records, text blocks, strong typing, and enterprise runtime. |
-| | Framework | **Spring Boot 3.2.3** | Automated dependency injection, embedded Tomcat 10, starter modules. |
-| | Security | **Spring Security 6** | Method-level authorization (`@PreAuthorize`), stateless session policy. |
-| | ORM | **Spring Data JPA** | Hibernate ORM, repository abstraction, auto dialect resolution. |
-| **Database** | RDBMS | **MySQL 8.0 / H2** | Strict 3NF normalization, foreign key integrity, non-clustered B-tree indexes. |
-
----
-
-## ⚡ Quick Start & Setup Guide
-
-### 1. Prerequisites
-- **JDK 17** or higher installed (`java -version`)
-- **Node.js 18+** and **npm** installed (`npm -v`)
-
----
-
-### 2. Launch Backend Application
-
-```bash
-# Navigate to the backend directory
-cd backend
-
-# Execute the local Maven wrapper to compile and run Spring Boot
-./mvnw spring-boot:run
+```text
+.
+├── backend/
+│   ├── src/main/java/com/campus/hub/  # API, security, persistence, and services
+│   ├── src/main/resources/db/migration/ # PostgreSQL schema migrations
+│   ├── src/main/resources/*h2.sql     # Isolated demo schema and seed data
+│   └── pom.xml
+├── frontend/
+│   ├── src/                           # React pages, components, context, and API client
+│   ├── .env.example
+│   └── package.json
+├── compose.yaml                       # Local PostgreSQL and API
+├── Dockerfile                         # Backend container build
+├── render.yaml                        # Render API service blueprint
+├── schema.sql                         # PostgreSQL schema reference
+└── README.md
 ```
-> Backend starts at **`http://localhost:8080`**  
-> H2 In-Memory Console available at **`http://localhost:8080/h2-console`**
 
----
+## Run locally with PostgreSQL
 
-### 3. Launch Frontend Application
+### Prerequisites
+
+- Docker with the Compose plugin
+- Node.js 20.19+ or 22.12+
+
+From the repository root, start PostgreSQL and the Spring Boot API:
 
 ```bash
-# Navigate to the frontend directory
+docker compose up --build
+```
+
+The database is available on port `5432`; the API is available at `http://localhost:8080`. Flyway applies the PostgreSQL migrations when the API starts.
+
+In a second terminal, start the frontend:
+
+```bash
 cd frontend
-
-# Install node packages
-npm install
-
-# Start Vite dev server
+npm ci
 npm run dev
 ```
-> Frontend application starts at **`http://localhost:5173`**
 
----
+Open `http://localhost:5173`. The local Vite server proxies `/api` requests to `http://localhost:8080` by default. To change the proxy target, set `VITE_API_PROXY_TARGET`. Production builds require `VITE_API_BASE_URL` pointing to the deployed API and ending in `/api`.
 
-## 🔑 Pre-Seeded Demo Credentials
+To run only the backend with local PostgreSQL already available, from `backend`:
 
-Use the one-click demo credentials on the login screen to test each role:
-
-```tsv
-Role       Email                     Password     Key Testing Highlights
---------------------------------------------------------------------------------------------------
-Student    rahul.sharma@example.com  Student@123  Explore Jobs, Kanban Board, Request Referrals
-Alumni     priya.patel@example.com   Alumni@123   Manage Incoming Referrals, Profile & History
-Admin      admin@campus.hub          Admin@123    Platform Analytics, User Moderation, Audit Logs
+```powershell
+./mvnw.cmd spring-boot:run
 ```
 
----
+### Demo mode
 
-## 🔌 REST API Endpoints Specification
+The optional `demo` Spring profile uses an in-memory H2 database with development seed data. PostgreSQL is the default profile; demo data is not part of production.
 
-### 🔐 Authentication Controller (`/api/auth`)
-- `POST /api/auth/register` — Register a new Student or Alumni user
-- `POST /api/auth/login` — Authenticate credentials and receive JWT token
-
-### 🎓 Student Controller (`/api/student`)
-- `GET /api/student/profile/{userId}` — Fetch student profile, skills, resumes & completion %
-- `PUT /api/student/profile/{userId}` — Update academic details, skills, and resume links
-
-### 💼 Alumni Controller (`/api/alumni`)
-- `GET /api/alumni/directory` — List verified alumni (filterable by target company)
-- `GET /api/alumni/profile/{userId}` — Fetch alumni profile details
-- `PUT /api/alumni/profile/{userId}` — Update alumni designation, experience, and referral slots
-
-### 💼 Opportunity Controller (`/api/opportunities`)
-- `GET /api/opportunities` — Search and filter job listings by title, company, type, and work mode
-- `GET /api/opportunities/{id}` — Fetch detailed opportunity specifications
-- `POST /api/opportunities` — Create new job listing (Recruiter / Admin)
-- `POST /api/opportunities/{id}/bookmark` — Toggle opportunity bookmark
-
-### 📑 Application Controller (`/api/applications`)
-- `POST /api/applications` — Submit job application with attached resume ID & cover letter
-- `GET /api/applications/student/{studentId}` — Fetch all student applications
-- `PATCH /api/applications/{id}/status` — Advance application status in recruitment pipeline
-
-### 🤝 Referral Controller (`/api/referrals`)
-- `POST /api/referrals` — Send referral request to alumni
-- `GET /api/referrals/student/{studentId}` — Fetch student's outbound referral requests
-- `GET /api/referrals/alumni/{alumniId}` — Fetch alumni's inbound referral requests
-- `PATCH /api/referrals/{id}/status` — Update referral request status & add feedback notes
-
-### 📊 Admin Controller (`/api/admin`)
-- `GET /api/admin/users` — List all registered users
-- `PATCH /api/admin/users/{userId}/status` — Toggle user account status (`ACTIVE` / `SUSPENDED`)
-- `GET /api/admin/opportunities/pending` — Fetch job listings awaiting verification
-- `PATCH /api/admin/opportunities/{id}/verify` — Approve or reject pending job listings
-- `GET /api/admin/audit-logs` — Access immutable system security audit logs
-
----
-
-## 📜 Project Structure
-
-```
-SETU/
-├── backend/
-│   ├── pom.xml
-│   ├── mvnw & mvnw.cmd
-│   └── src/main/
-│       ├── java/com/campus/hub/
-│       │   ├── entity/            # 14 Core JPA Entities
-│       │   ├── repository/        # 14 JPA Repositories
-│       │   ├── dto/               # Request/Response Data Transfer Objects
-│       │   ├── service/           # 9 Business Logic Services
-│       │   ├── controller/        # 9 REST Controllers
-│       │   ├── security/          # JwtUtils, JwtAuthFilter, SecurityConfig
-│       │   └── exception/         # GlobalExceptionHandler & Custom Exceptions
-│       └── resources/
-│           ├── application.properties
-│           ├── schema-h2.sql      # Database DDL
-│           └── data-h2.sql        # Database Seed Data
-└── frontend/
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── index.css              # Premium SaaS Dark Design System
-        ├── App.jsx                # React Router v6 Configuration
-        ├── services/api.js        # Centralized Axios Client & JWT Interceptors
-        ├── context/AuthContext.jsx # Authentication State Provider
-        ├── components/            # Sidebar, ProtectedRoute, UI Components
-        └── pages/                 # 15 React Pages (Student, Alumni, Admin)
+```powershell
+cd backend
+./mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
----
+On the login page, choose a demo role to fill its account. The demo credentials are only valid with the `demo` profile and are not production accounts. H2 data is discarded when the process stops.
 
-## 📄 License
+## API overview
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+All routes are under `/api`. Protected routes require `Authorization: Bearer <token>`.
+
+| Area | Routes |
+| --- | --- |
+| Authentication | `POST /auth/register`, `POST /auth/login` |
+| Opportunities | `GET /opportunities`, `GET /opportunities/{id}`, `POST /opportunities`, `PATCH /opportunities/{id}/status`, `POST /opportunities/{id}/bookmark`, `GET /opportunities/bookmarks/{userId}` |
+| Applications | `POST /applications`, `GET /applications/student/{studentId}`, `GET /applications/opportunity/{opportunityId}`, `GET /applications/{id}`, `PATCH /applications/{id}/status` |
+| Alumni | `GET /alumni/directory`, `GET /alumni/profile/{userId}`, `PUT /alumni/profile/{userId}` |
+| Referrals | `POST /referrals`, `GET /referrals/student/{studentId}`, `GET /referrals/alumni/{alumniId}`, `PATCH /referrals/{id}/status` |
+| Student profile | `GET /student/profile/{userId}`, `PUT /student/profile/{userId}` |
+| Notifications | `GET /notifications/{userId}`, `GET /notifications/{userId}/unread-count`, `PATCH /notifications/{id}/read` |
+| Analytics | `GET /analytics/student/{studentId}`, `GET /analytics/admin` |
+| Administration | `GET /admin/users`, `GET /admin/companies/pending`, `PATCH /admin/users/{userId}/status`, `PATCH /admin/companies/{companyId}/verify`, `GET /admin/opportunities/pending`, `PATCH /admin/opportunities/{id}/verify`, `GET /admin/audit-logs` |
+
+The API health endpoint is `GET /actuator/health`.
+
+## Environment configuration
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | Backend | `dev` for PostgreSQL defaults, `demo` for H2 seed data, or `prod` for production settings |
+| `DB_URL` | Backend | PostgreSQL JDBC URL, such as `jdbc:postgresql://localhost:5432/setu` |
+| `DB_USERNAME` | Backend | PostgreSQL username |
+| `DB_PASSWORD` | Backend | PostgreSQL password |
+| `APP_JWT_SECRET` | Backend | JWT signing secret; required in production |
+| `CORS_ALLOWED_ORIGINS` | Backend | Comma-separated allowed frontend origins in production |
+| `ADMIN_EMAIL` | Backend | Initial production administrator email |
+| `ADMIN_PASSWORD` | Backend | Initial administrator password (12 characters minimum) |
+| `PORT` | Backend | HTTP port provided by the hosting platform; defaults to `8080` |
+| `VITE_API_BASE_URL` | Frontend build | Public API base URL including `/api` |
+| `VITE_API_PROXY_TARGET` | Vite dev server | Optional backend proxy target; defaults to `http://localhost:8080` |
+
+Use the checked-in `.env.example` and `frontend/.env.example` as templates. Supply real credentials through your environment or hosting provider; never commit secrets.
+
+## Deployment
+
+The repository includes a Dockerfile and `render.yaml` for the Spring Boot API. To deploy the API on Render:
+
+1. Create a PostgreSQL database in Render and note its internal hostname, database name, username, and password.
+2. Create a Blueprint from this repository and select the branch containing the deployment changes.
+3. Set `DB_URL` to `jdbc:postgresql://<internal-host>:5432/<database-name>`, and set `DB_USERNAME` and `DB_PASSWORD` from the database details.
+4. Set `APP_JWT_SECRET` to a unique random secret, `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD`, and `CORS_ALLOWED_ORIGINS` to the exact deployed frontend origin.
+5. Wait for `/actuator/health` to report `UP`.
+
+Build the frontend with `npm run build` from `frontend`, set `VITE_API_BASE_URL` to the deployed API URL ending in `/api`, and publish the generated `frontend/dist` directory on a static hosting provider. The static host’s origin must be listed in `CORS_ALLOWED_ORIGINS`.
+
+## Screenshots and demo
+
+The repository does not currently include checked-in product screenshots or a hosted demo. Run the `demo` profile locally to explore the seeded Student, Alumni, and Administrator views. Add screenshots to this section when final product captures are available.
+
+## Possible next improvements
+
+- Add broader automated service and API integration coverage.
+- Add pagination for large opportunity, user, and referral lists.
+- Add secure resume file upload and storage in place of URL-only resume records.
+- Add email delivery for important in-app notifications.
+- Add automated accessibility checks to the frontend workflow.

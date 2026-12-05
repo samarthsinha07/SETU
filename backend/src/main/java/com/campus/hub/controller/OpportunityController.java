@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -26,8 +27,9 @@ public class OpportunityController {
             @RequestParam(required = false) OpportunityType type,
             @RequestParam(required = false) WorkMode mode,
             @RequestParam(required = false) String query,
-            @RequestParam(required = false) Long userId) {
-        List<OpportunityDto> list = opportunityService.getAllOpportunities(status, type, mode, query, userId);
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "100") int limit) {
+        List<OpportunityDto> list = opportunityService.getAllOpportunities(status, type, mode, query, userId, limit);
         return ResponseEntity.ok(ApiResponse.success("Opportunities fetched", list));
     }
 
@@ -42,7 +44,7 @@ public class OpportunityController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('ALUMNI')")
     public ResponseEntity<ApiResponse<OpportunityDto>> createOpportunity(
-            @RequestBody OpportunityDto dto,
+            @Valid @RequestBody OpportunityDto dto,
             @RequestParam Long userId) {
         OpportunityDto created = opportunityService.createOpportunity(dto, userId);
         return ResponseEntity.ok(ApiResponse.success("Opportunity posted successfully", created));

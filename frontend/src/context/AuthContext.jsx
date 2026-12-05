@@ -3,11 +3,18 @@ import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function readSavedUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null');
+  } catch {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(readSavedUser);
   const [loading, setLoading] = useState(false);
 
   const login = async (email, password) => {

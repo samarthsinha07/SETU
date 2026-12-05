@@ -76,7 +76,7 @@ export default function Register() {
 
           <div className="form-group">
             <label className="form-label">Password</label>
-            <input type="password" name="password" className="form-input" placeholder="Minimum 8 characters" value={formData.password} onChange={handleChange} required minLength={6} />
+            <input type="password" name="password" className="form-input" placeholder="Minimum 8 characters" value={formData.password} onChange={handleChange} required minLength={8} />
           </div>
 
           <div className="form-group">
